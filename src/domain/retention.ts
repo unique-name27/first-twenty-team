@@ -59,13 +59,22 @@ export function turnover12(db: DB, date: ISODate): RateFigure & { voluntary: num
   return { ...rate(exits.length, averageHeadcount(db, from, date)), voluntary, involuntary: exits.length - voluntary }
 }
 
+/** The first day of the calendar quarter holding `d`. */
+export function quarterStart(d: ISODate): ISODate {
+  return `${d.slice(0, 4)}-${String(Math.floor((Number(d.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, '0')}-01`
+}
+
+/** "Q3 2026" for any date in that quarter. */
+export function quarterLabel(d: ISODate): string {
+  return `Q${Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1} ${d.slice(0, 4)}`
+}
+
 export type QuarterExits = { key: string; label: string; start: ISODate; end: ISODate } & Record<ExitKind, number>
 
 /** Exits per calendar quarter: up to the last `count` quarters through the one holding `date`, none before the first hire. */
 export function exitsByQuarter(db: DB, date: ISODate, count = 8): QuarterExits[] {
   const first = db.people.reduce<ISODate | null>((m, p) => (m === null || p.startDate < m ? p.startDate : m), null)
   if (!first || first > date) return []
-  const quarterStart = (d: ISODate): ISODate => `${d.slice(0, 4)}-${String(Math.floor((Number(d.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, '0')}-01`
   const out: QuarterExits[] = []
   let start = quarterStart(date)
   const firstQuarter = quarterStart(first)

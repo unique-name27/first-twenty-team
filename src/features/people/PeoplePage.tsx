@@ -1,5 +1,5 @@
 // People: Directory (list with filters), Org chart, Checklists, Time off,
-// Contractors and Retention (Admin) tabs. '#people.new' opens Add person; '#people.contractors.new' opens Add contractor.
+// Contractors, Retention and Engagement (Admin) tabs. '#people.new' opens Add person; '#people.contractors.new' opens Add contractor.
 import { useEffect, useMemo, useState } from 'react'
 import type { PageProps } from '@/app/routes'
 import { links, navigate, replaceRoute } from '@/app/router'
@@ -29,6 +29,7 @@ import {
   Tabs,
 } from '@/ui'
 import { AddContractorSheet, ContractorsTab } from './Contractors'
+import { EngagementTab } from './EngagementTab'
 import { AddPersonSheet, type PersonPrefill, prefillFromContractor } from './AddPersonSheet'
 import {
   canSeeChecklist,
@@ -49,7 +50,7 @@ import { OrgChart } from './OrgChart'
 import { RetentionTab } from './RetentionTab'
 import { anchorText, ContractorStatusBadge, EmpNo, PersonStatusBadge } from './parts'
 
-type TabKey = 'directory' | 'org' | 'checklists' | 'timeoff' | 'contractors' | 'retention'
+type TabKey = 'directory' | 'org' | 'checklists' | 'timeoff' | 'contractors' | 'retention' | 'engagement'
 
 // ---------------------------------------------------------------------------------------------
 // Directory
@@ -361,6 +362,7 @@ export function PeoplePage({ route }: PageProps) {
     { key: 'timeoff', label: 'Time off', show: viewer.role !== 'employee' },
     { key: 'contractors', label: 'Contractors and advisors', show: admin },
     { key: 'retention', label: 'Retention', show: admin },
+    { key: 'engagement', label: 'Engagement', show: admin },
   ]
   const shown = tabs.filter((x) => x.show)
   const tab: TabKey = newPerson ? 'directory' : shown.some((x) => x.key === seg1) ? (seg1 as TabKey) : 'directory'
@@ -429,6 +431,8 @@ export function PeoplePage({ route }: PageProps) {
         <TimeOffTab />
       ) : tab === 'retention' ? (
         <RetentionTab />
+      ) : tab === 'engagement' ? (
+        <EngagementTab />
       ) : (
         <ContractorsTab onAdd={() => navigate('people', 'contractors', 'new')} />
       )}
