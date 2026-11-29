@@ -589,3 +589,131 @@ export function Sparkline({
     </svg>
   )
 }
+
+export type ColumnSeries = {
+  key: string
+  label: string
+  /** One value per category, in category order. */
+  values: number[]
+  color?: string
+}
+
+/**
+ * Vertical bars per category (months, quarters), grouped when there are 2+ series. Values sit above
+ * each bar that has one, each bar has its own tooltip, 2+ series get a legend, and every number is also
+ * in the "Show the numbers" table, so color is never the only channel.
+ */
+export function ColumnChart({
+  categories,
+  series,
+  height = 220,
+  ariaLabel,
+  categoryHeader = 'Period',
+}: {
+  categories: Array<{ key: string; label: string }>
+  series: ColumnSeries[]
+  height?: number
+  ariaLabel: string
+  /** The table's first column heading ("Month", "Quarter"). */
+  categoryHeader?: string
+}) {
+  const [wrapRef, width] = useWidth<HTMLDivElement>()
+  const padL = 34
+  const padR = 8
+  const padT = 18
+  const padB = 26
+  const innerW = Math.max(60, width - padL - padR)
+  const innerH = height - padT - padB
+  const maxVal = niceMax(Math.max(1, ...series.flatMap((s) => s.values)))
+  const y = (v: number) => padT + innerH - (v / maxVal) * innerH
+  const slot = innerW / Math.max(1, categories.length)
+  const gap = series.length > 1 ? 3 : 0
+  const barW = Math.max(4, Math.min(30, (slot * 0.72 - gap * (series.length - 1)) / Math.max(1, series.length)))
+  const groupW = barW * series.length + gap * (series.length - 1)
+  const colorOf = (s: ColumnSeries, i: number) => s.color ?? (series.length === 1 ? 'var(--accent)' : `var(--cat-${(i % 6) + 1})`)
+  const yTicks = niceTicks(maxVal)
+  // On a narrow chart, label every other category so the labels never collide.
+  const every = slot < 34 ? 2 : 1
+
+  return (
+    <div ref={wrapRef} className="ft-chart ft-chart--columns relative w-full select-none">
+      <svg width={width} height={height} role="img" aria-label={ariaLabel} className="block overflow-visible">
+        {yTicks.map((t) => (
+          <g key={t}>
+            <line x1={padL} x2={padL + innerW} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth={1} />
+            <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize={11.5} fill="var(--ink-3)" className="num">
+              {t}
+            </text>
+          </g>
+        ))}
+        {categories.map((c, ci) => {
+          const left = padL + ci * slot + (slot - groupW) / 2
+          return (
+            <g key={c.key}>
+              {series.map((s, si) => {
+                const v = s.values[ci] ?? 0
+                const bx = left + si * (barW + gap)
+                return (
+                  <g key={s.key}>
+                    {v > 0 && (
+                      <rect x={bx} y={y(v)} width={barW} height={y(0) - y(v)} fill={colorOf(s, si)} className="ft-chart__bar">
+                        <title>{`${c.label}, ${s.label}: ${v}`}</title>
+                      </rect>
+                    )}
+                    {v > 0 && (
+                      <text x={bx + barW / 2} y={y(v) - 4} textAnchor="middle" fontSize={11} fill="var(--ink-2)" className="num">
+                        {v}
+                      </text>
+                    )}
+                  </g>
+                )
+              })}
+              {ci % every === 0 && (
+                <text x={padL + ci * slot + slot / 2} y={height - 6} textAnchor="middle" fontSize={11.5} fill="var(--ink-3)" className="ft-chart__xtick">
+                  {c.label}
+                </text>
+              )}
+            </g>
+          )
+        })}
+      </svg>
+      {series.length > 1 && (
+        <div className="ft-chart__legend mt-2 flex flex-wrap gap-x-4 gap-y-1 pl-[34px] text-[12.5px] text-ink-2">
+          {series.map((s, i) => (
+            <span key={s.key} className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-sm" style={{ background: colorOf(s, i) }} />
+              {s.label}
+            </span>
+          ))}
+        </div>
+      )}
+      <details className="ft-chart__data mt-2 pl-[34px] text-[12.5px] text-ink-2">
+        <summary className="inline-flex min-h-10 cursor-pointer items-center font-semibold text-ink-3 hover:text-ink">Show the numbers</summary>
+        <table className="mt-1 text-left">
+          <thead>
+            <tr>
+              <th className="pr-4 font-semibold text-ink-3">{categoryHeader}</th>
+              {series.map((s) => (
+                <th key={s.key} className="pr-4 font-semibold text-ink-3">
+                  {s.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {categories.map((c, ci) => (
+              <tr key={c.key}>
+                <td className="pr-4">{c.label}</td>
+                {series.map((s) => (
+                  <td key={s.key} className="pr-4 num text-ink">
+                    {s.values[ci] ?? 0}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  )
+}
