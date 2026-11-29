@@ -41,6 +41,7 @@ const PAGES: Array<{
   { label: 'Time off', href: links.people('timeoff'), keywords: 'vacation sick leave pto calendar holidays', section: 'people', show: notEmployee },
   { label: 'Contractors and advisors', href: links.people('contractors'), keywords: 'ab5 1099 de 542 w-9', section: 'people', show: isAdmin },
   { label: 'Retention', href: links.people('retention'), keywords: 'turnover attrition tenure absence exits', section: 'people', show: isAdmin },
+  { label: 'Engagement', href: links.people('engagement'), keywords: 'check-ins pulse survey satisfaction', section: 'people', show: isAdmin },
   { label: 'Headcount plan', href: links.comp('plan'), keywords: 'plan quarters roles budget board', section: 'comp' },
   { label: 'Base salary', href: links.comp('bands'), keywords: 'levels and bands pay bands salary ranges levels components', section: 'comp' },
   { label: 'Variable pay', href: links.comp('variable'), keywords: 'bonus commission target ote components', section: 'comp' },

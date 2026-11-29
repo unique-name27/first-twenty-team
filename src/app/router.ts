@@ -80,7 +80,7 @@ export const links = {
   newCandidate: (jobId?: string) => href('hiring', 'add', jobId),
   newJob: (planSlotId?: string) => href('hiring', 'new-job', planSlotId),
   // People
-  people: (tab?: 'directory' | 'org' | 'checklists' | 'timeoff' | 'contractors' | 'retention') => href('people', tab),
+  people: (tab?: 'directory' | 'org' | 'checklists' | 'timeoff' | 'contractors' | 'retention' | 'engagement') => href('people', tab),
   person: (id: string, tab?: 'overview' | 'job' | 'equity' | 'timeoff' | 'checklists' | 'emergency' | 'activity') =>
     href('person', id, tab),
   checklist: (id: string) => href('checklist', id),
