@@ -213,7 +213,7 @@ Pure logic in `src/domain/**` gets unit tests next to it (`*.test.ts`). Use fixe
 | `#hiring[.jobs\|.candidates\|.offers\|.kits]` | Hiring tabs. `#hiring.add[.<jobId>]` opens quick add; `#hiring.new-job[.<planSlotId>]` opens the new job sheet. Synced with a server that serves careers pages, the header links to the company's page (`useServerAccount` from `@/sync`). | features/hiring |
 | `#job.<id>[.board\|.list\|.sweep\|.edit\|.posting]` | Job pipeline (list default under 768px), Sweep mode, edit, posting text (`.edit.posting` edits, then returns to the posting) | features/hiring |
 | `#candidate.<id>[.offer.<applicationId>]` | Candidate profile; `.offer.<applicationId>` (`links.candidateOffer`) puts focus on that application's offer next action | features/hiring |
-| `#people[.directory\|.org\|.wall\|.checklists\|.timeoff\|.contractors]` | People tabs. `#people.new` adds a person; `#people.contractors.new` adds a contractor or advisor. The Time off tab renders `TimeOffTab` from features/timeoff. | features/people |
+| `#people[.directory\|.org\|.wall\|.checklists\|.timeoff\|.contractors\|.retention]` | People tabs. `.retention` (Admin) shows company retention, turnover and absence totals (`src/domain/retention.ts`). `#people.new` adds a person; `#people.contractors.new` adds a contractor or advisor. The Time off tab renders `TimeOffTab` from features/timeoff. | features/people |
 | `#person.<id>[.overview\|.job\|.equity\|.timeoff\|.checklists\|.emergency\|.activity\|.offboard\|.change]` | Person profile; `.offboard` and `.change` open those sheets | features/people |
 | `#checklist.<id>` | One checklist | features/people |
 | `#contractor.<id>` | Contractor or advisor | features/people |
