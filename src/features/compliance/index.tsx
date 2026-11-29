@@ -9,7 +9,7 @@ import { trainingMatrix } from '@/domain/trainings'
 import { isEmployedOn } from '@/domain/people'
 import { addDays, addMonths, today } from '@/lib/dates'
 import { useDB } from '@/store/db'
-import { EmptyState, PageHeader, Stat, type TabDef, Tabs } from '@/ui'
+import { cx, EmptyState, PageHeader, Stat, type TabDef, Tabs } from '@/ui'
 import { CalendarTab } from './calendar'
 import { acksOwed, bucketCalendar, i9AttentionCount, i9Rows, needsAction } from './helpers'
 import { I9Tab } from './i9'
@@ -90,9 +90,11 @@ export function CompliancePage({ route }: PageProps) {
     <>
       <PageHeader title="Compliance" subtitle={SUBTITLES[tab]} />
       <nav aria-label="Compliance overview" className="mb-5">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
+        {/* Seven boxes with SOC 2 on, six without: both class names stay literal so Tailwind keeps them.
+            Each item is a grid, so its Stat link fills the whole cell. */}
+        <ul className={cx('grid grid-cols-2 gap-3 sm:grid-cols-3', boxes.length === 7 ? 'lg:grid-cols-7' : 'lg:grid-cols-6')}>
           {boxes.map((o) => (
-            <li key={o.key} className="flex">
+            <li key={o.key} className="grid">
               <Stat
                 href={links.compliance(o.key)}
                 label={o.label}

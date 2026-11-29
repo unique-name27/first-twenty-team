@@ -394,8 +394,9 @@ function RuleDetail({ r, db, onNotApplicable, onDeadline }: { r: RuleResult; db:
   const ownDue = ruleOwnDue(r)
   // The block Mark posted enforces counts people starting soon and accepted offers, so it can be on
   // while the legal rule is still approaching: say so on the card instead of two different counts.
+  // A New York job is blocked from 4 (Labor Law 194-b), so the block can be on for New York jobs alone.
   const hardStop = rule.hardStop ? postingBlock(db, today()) : null
-  const blockEarly = !!hardStop?.on && (r.state === 'not_yet' || r.state === 'approaching')
+  const blockEarly = !!hardStop?.on && !hardStop.newYorkOnly && (r.state === 'not_yet' || r.state === 'approaching')
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
@@ -437,7 +438,9 @@ function RuleDetail({ r, db, onNotApplicable, onDeadline }: { r: RuleResult; db:
       {r.followUps?.length ? <RuleFollowUps r={r} followUps={r.followUps} db={db} /> : null}
       {hardStop && (
         <div className="rounded-xl bg-warn-soft px-4 py-3 text-[14px] text-ink">
-          <p className="font-semibold">{hardStop.on ? 'The posting block is on.' : 'The posting block is off for now.'}</p>
+          <p className="font-semibold">
+            {hardStop.newYorkOnly ? 'The posting block is on for New York jobs.' : hardStop.on ? 'The posting block is on.' : 'The posting block is off for now.'}
+          </p>
           {blockEarly && (
             <p className="text-ink-2">
               It counts people starting soon and accepted offers, so it is on before the rule applies by law
