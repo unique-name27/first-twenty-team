@@ -3710,43 +3710,6 @@ html[data-look="sleek"]::-webkit-scrollbar-corner {
     box-shadow: none;
   }
 
-  /* Org chart: an indented outline of plain rows. A row tints on hover, and the current row takes the
-     accent bar while the tree has focus. Planned seats keep a 1px dashed outline. */
-  &:is([role="tree"] [role="treeitem"] > div):is(.border-line, .bg-surface-2\/60) {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-  }
-
-  &:is([role="tree"] [role="treeitem"] > div):is(.border-line, .bg-surface-2\/60):hover {
-    background: var(--sleek-hover);
-  }
-
-  &:is([role="tree"]:focus-within [role="treeitem"][aria-selected="true"] > div):not(.border-dashed) {
-    background: var(--accent-soft);
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
-
-  &:is([role="tree"] [role="treeitem"] > span).border-b-2.border-l-2 {
-    top: -0.375rem;
-    width: 1px;
-    height: calc(100% + 0.375rem);
-    border-width: 0 0 0 1px;
-    border-radius: 0;
-    border-color: var(--line-strong);
-    --sleek-guide-step: calc(-1 * min(22px, 4vw));
-  }
-
-  &:is([role="tree"] [role="treeitem"][aria-level="3"] > span).border-b-2.border-l-2 {
-    box-shadow: var(--sleek-guide-step) 0 0 var(--line-strong);
-  }
-
-  &:is([role="tree"] [role="treeitem"][aria-level="4"] > span).border-b-2.border-l-2 {
-    box-shadow:
-      var(--sleek-guide-step) 0 0 var(--line-strong),
-      calc(2 * var(--sleek-guide-step)) 0 0 var(--line-strong);
-  }
-
   /* Option pool bar (comp equity): a part-to-whole ink ramp instead of three saturated chart hues. */
   &.ft-poolbar__seg[data-seg="granted"] {
     background: var(--ink) !important;

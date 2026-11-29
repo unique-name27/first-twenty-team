@@ -134,6 +134,8 @@ const SECTION_TITLES: Record<string, string> = {
 const TAB_TITLES: Record<string, string> = {
   timeoff: 'Time off',
   org: 'Org chart',
+  // The First twenty wall was removed (#34): an old #people.wall link opens the Directory.
+  'people.wall': 'Directory',
   'settings.org': 'Org',
   'settings.timeoff': 'Time off policies',
   kits: 'Interview kits',

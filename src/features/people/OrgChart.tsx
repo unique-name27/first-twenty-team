@@ -3,8 +3,8 @@
 // (role=tree, nested role=group): Up and Down move through the people in reading order, Right and Left
 // expand or collapse, Home and End jump, Enter opens the profile. Planned roles from the headcount plan
 // show as dashed boxes; incoming people are marked 'Starts Oct 19'. The chart scrolls sideways inside
-// its own frame when it is wider than the screen; the page never does.
-import { type ReactNode, useMemo, useRef, useState } from 'react'
+// its own frame when it is wider than the screen, opening centered on the top box; the page never does.
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { links, navigate } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { fullName, onLeave } from '@/domain/people'
@@ -47,6 +47,22 @@ export function OrgChart() {
   const [focusId, setFocusId] = useState<string | null>(null)
   const active = visible.some((v) => v.node.id === focusId) ? focusId : (visible[0]?.node.id ?? null)
   const refs = useRef(new Map<string, HTMLLIElement>())
+  const frameRef = useRef<HTMLDivElement>(null)
+  const centered = useRef(false)
+
+  // A chart wider than its frame opens with the top box (the founder) in the middle, not at the left
+  // edge. Once only: expanding, collapsing or switching planned roles keeps wherever the user scrolled.
+  useLayoutEffect(() => {
+    if (centered.current) return
+    const frame = frameRef.current
+    const first = roots[0]
+    const top = first ? refs.current.get(first.id)?.querySelector<HTMLElement>(':scope > .ft-orgnode') : null
+    if (!frame || !top) return
+    centered.current = true
+    const f = frame.getBoundingClientRect()
+    const b = top.getBoundingClientRect()
+    frame.scrollLeft += b.left + b.width / 2 - (f.left + f.width / 2)
+  }, [roots])
 
   const focus = (id: string | undefined) => {
     if (!id) return
@@ -287,7 +303,7 @@ export function OrgChart() {
         <Switch checked={showContractors} onChange={setShowContractors} label="Show contractors and advisors" />
       </div>
       {/* Wider than the screen, the chart scrolls sideways in here; w-max with min-w-full centers a narrow one. */}
-      <div className="ft-orgchart overflow-x-auto pb-2">
+      <div ref={frameRef} className="ft-orgchart overflow-x-auto pb-2">
         <ul role="tree" aria-label="Org chart" className="mx-auto flex w-max min-w-full items-start justify-center gap-6 py-1">
           {branch(roots, 1, null)}
         </ul>
