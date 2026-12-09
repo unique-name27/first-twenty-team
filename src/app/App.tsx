@@ -138,6 +138,7 @@ const TAB_TITLES: Record<string, string> = {
   'settings.timeoff': 'Time off policies',
   kits: 'Interview kits',
   soc2: 'SOC 2',
+  i9: 'Form I-9',
   plan: 'Headcount plan',
   bands: 'Base salary',
   table: 'Summary table',
