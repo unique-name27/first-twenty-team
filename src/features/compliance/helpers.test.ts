@@ -239,6 +239,44 @@ describe('posting block', () => {
     expect(block).toMatchObject({ on: false, total: 6, incoming: 0, line: null })
     expect(block.howCounted).toBe('The posting block counts 6 employees: 6 in total. At 15, a job cannot be marked posted without a pay range.')
   })
+
+  it('is on for New York jobs from 4 (Labor Law 194-b) while a draft or on-hold New York job has no range', () => {
+    const db = makeDB('2025-01-06')
+    addMany(db, 5, '2025-03-03')
+    db.locations.push({ id: 'loc-remote-ny', name: 'Remote (New York)', kind: 'remote', state: 'NY', minWageHourly: 0 })
+    const ny = ' A job in New York is blocked from 4 (Labor Law 194-b).'
+    // A New York office alone: the card says when a New York job is blocked, but nothing is blocked yet.
+    expect(postingBlock(db, D)).toMatchObject({ on: false, newYorkOnly: false, line: null })
+    expect(postingBlock(db, D).howCounted).toBe(`The posting block counts 6 employees: 6 in total. At 15, a job cannot be marked posted without a pay range.${ny}`)
+
+    const job = { id: 'j-ny', status: 'draft', locationIds: ['loc-remote-ny'], payMin: null, payMax: null } as unknown as DB['jobs'][number]
+    db.jobs.push(job)
+    expect(postingBlock(db, D)).toMatchObject({
+      on: true,
+      newYorkOnly: true,
+      total: 6,
+      line: 'New York job posts already need a pay range: counting people starting soon and accepted offers, you have 6, and a job in New York is blocked from 4 (Labor Law 194-b).',
+    })
+    job.status = 'on_hold'
+    expect(postingBlock(db, D).on).toBe(true)
+    // Already posted, or given a range: Mark posted has nothing to refuse.
+    job.status = 'open'
+    expect(postingBlock(db, D).on).toBe(false)
+    job.status = 'draft'
+    job.payMin = 150000
+    job.payMax = 190000
+    expect(postingBlock(db, D).on).toBe(false)
+  })
+
+  it('names the New York threshold at 15 when there is a New York location', () => {
+    const db = ledgerlarkLite()
+    db.locations.push({ id: 'loc-remote-ny', name: 'Remote (New York)', kind: 'remote', state: 'NY', minWageHourly: 0 })
+    const block = postingBlock(db, D)
+    expect(block).toMatchObject({ on: true, newYorkOnly: false })
+    expect(block.line).toBe(
+      `Job posts already need a pay range: counting people starting soon and accepted offers, you have ${block.total}, and the posting block starts at 15 (4 for a job in New York).`,
+    )
+  })
 })
 
 describe('ruler scale', () => {

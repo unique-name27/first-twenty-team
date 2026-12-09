@@ -1,6 +1,7 @@
 // Pure helpers for the compliance feature: grouping and wording for rule cards, the threshold
 // ruler scale, the hire threshold preview, calendar actions, policy versions and records requests.
 // No React and no store here, so everything is unit tested (helpers.test.ts).
+import { NY_PAY_TRANSPARENCY } from '@/data/law'
 import {
   type CalendarItem,
   candidateRetainUntil,
@@ -18,7 +19,7 @@ import {
   type RuleResult,
   type RuleState,
 } from '@/domain/compliance'
-import { payTransparencyThreshold, postingHeadcount } from '@/domain/hiring'
+import { payTransparencyThreshold, postingBlockRule, postingHeadcount } from '@/domain/hiring'
 import { i9RetainUntil } from '@/domain/compliance/retention'
 import { fullName, isEmployedOn } from '@/domain/people'
 import { isStatutoryTraining, type TrainingRow } from '@/domain/trainings'
@@ -340,8 +341,13 @@ export function openJobsWithoutRange(db: DB): number {
 }
 
 export type PostingBlock = {
-  /** True when Mark posted refuses a job without a pay range (the same count the posting sheet checks). */
+  /**
+   * True when Mark posted refuses a job without a pay range: the posting count has reached 15 (the same
+   * count the posting sheet checks), or a draft or on-hold job is blocked already (a New York job from 4).
+   */
   on: boolean
+  /** True when the block is on only for New York jobs (Labor Law 194-b): the count is still under 15. */
+  newYorkOnly: boolean
   total: number
   /** People starting soon plus accepted offers not yet hired. */
   incoming: number
@@ -353,21 +359,33 @@ export type PostingBlock = {
 /**
  * The pay-range posting block as Mark posted enforces it (postingHeadcount): it counts people starting
  * soon and accepted offers, so it can be on while the legal rule (people on payroll) is still approaching.
+ * A job in New York is blocked from 4 (Labor Law 194-b, postingBlockRule), so with a New York location
+ * the block can be on for that job well before 15.
  */
 export function postingBlock(db: DB, date: ISODate): PostingBlock {
   const hc = postingHeadcount(db, date)
   const n = payTransparencyThreshold()
+  const ny = NY_PAY_TRANSPARENCY.employeeThreshold
   const incoming = hc.incoming + hc.acceptedOffers
   const parts = [plural(hc.employed, 'employee'), ...(hc.incoming ? [`${plural(hc.incoming, 'person', 'people')} starting soon`] : []), ...(hc.acceptedOffers ? [plural(hc.acceptedOffers, 'accepted offer')] : [])]
-  const on = hc.total >= n
+  const hasNewYork = db.locations.some((l) => l.state.trim().toUpperCase() === 'NY')
+  const atCalifornia = hc.total >= n
+  // Jobs that could be marked posted next (draft or on hold) and would be refused today.
+  const blockedJob = db.jobs.some((j) => (j.status === 'draft' || j.status === 'on_hold') && postingBlockRule(db, j.id, date) != null)
+  const on = atCalifornia || blockedJob
+  const newYorkOnly = on && !atCalifornia
+  const nyNote = hasNewYork ? ` A job in New York is blocked from ${ny} (Labor Law 194-b).` : ''
   return {
     on,
+    newYorkOnly,
     total: hc.total,
     incoming,
-    howCounted: `The posting block counts ${listJoin(parts)}: ${hc.total} in total. At ${n}, a job cannot be marked posted without a pay range.`,
-    line: on
-      ? `Job posts already need a pay range: counting people starting soon and accepted offers, you have ${hc.total}, and the posting block starts at ${n}.`
-      : null,
+    howCounted: `The posting block counts ${listJoin(parts)}: ${hc.total} in total. At ${n}, a job cannot be marked posted without a pay range.${nyNote}`,
+    line: atCalifornia
+      ? `Job posts already need a pay range: counting people starting soon and accepted offers, you have ${hc.total}, and the posting block starts at ${n}${hasNewYork ? ` (${ny} for a job in New York)` : ''}.`
+      : newYorkOnly
+        ? `New York job posts already need a pay range: counting people starting soon and accepted offers, you have ${hc.total}, and a job in New York is blocked from ${ny} (Labor Law 194-b).`
+        : null,
   }
 }
 

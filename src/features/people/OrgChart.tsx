@@ -7,7 +7,7 @@
 // keys are not spelled out on the page; the tree role announces them. Planned roles from the headcount
 // plan show as dashed boxes; incoming people are marked 'Starts Oct 19'. On a screen too narrow even
 // for that (a phone), the chart scrolls sideways inside its own frame; the page never does.
-import { type ReactNode, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { links, navigate } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { fullName, onLeave } from '@/domain/people'
@@ -50,6 +50,22 @@ export function OrgChart() {
   const [focusId, setFocusId] = useState<string | null>(null)
   const active = visible.some((v) => v.node.id === focusId) ? focusId : (visible[0]?.node.id ?? null)
   const refs = useRef(new Map<string, HTMLLIElement>())
+  const frameRef = useRef<HTMLDivElement>(null)
+  const centered = useRef(false)
+
+  // A chart wider than its frame opens with the top box (the founder) in the middle, not at the left
+  // edge. Once only: expanding, collapsing or switching planned roles keeps wherever the user scrolled.
+  useLayoutEffect(() => {
+    if (centered.current) return
+    const frame = frameRef.current
+    const first = roots[0]
+    const top = first ? refs.current.get(first.id)?.querySelector<HTMLElement>(':scope > .ft-orgnode') : null
+    if (!frame || !top) return
+    centered.current = true
+    const f = frame.getBoundingClientRect()
+    const b = top.getBoundingClientRect()
+    frame.scrollLeft += b.left + b.width / 2 - (f.left + f.width / 2)
+  }, [roots])
 
   const focus = (id: string | undefined) => {
     if (!id) return
@@ -339,7 +355,7 @@ export function OrgChart() {
         <Switch checked={showContractors} onChange={setShowContractors} label="Show contractors and advisors" />
       </div>
       {/* Too wide for a phone, the chart scrolls sideways in here; w-max with min-w-full centers a narrower one. */}
-      <div className="ft-orgchart overflow-x-auto pb-2">
+      <div ref={frameRef} className="ft-orgchart overflow-x-auto pb-2">
         <ul role="tree" aria-label="Org chart" className="mx-auto flex w-max min-w-full items-start justify-center gap-6 py-1">
           {siblings(roots, 1, null)}
         </ul>
