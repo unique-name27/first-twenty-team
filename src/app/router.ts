@@ -80,7 +80,7 @@ export const links = {
   newCandidate: (jobId?: string) => href('hiring', 'add', jobId),
   newJob: (planSlotId?: string) => href('hiring', 'new-job', planSlotId),
   // People
-  people: (tab?: 'directory' | 'org' | 'wall' | 'checklists' | 'timeoff' | 'contractors') => href('people', tab),
+  people: (tab?: 'directory' | 'org' | 'checklists' | 'timeoff' | 'contractors' | 'retention') => href('people', tab),
   person: (id: string, tab?: 'overview' | 'job' | 'equity' | 'timeoff' | 'checklists' | 'emergency' | 'activity') =>
     href('person', id, tab),
   checklist: (id: string) => href('checklist', id),
@@ -90,7 +90,8 @@ export const links = {
   offboard: (personId: string) => href('person', personId, 'offboard'),
   changeJob: (personId: string) => href('person', personId, 'change'),
   // Comp and plan
-  comp: (tab?: 'plan' | 'bands' | 'table' | 'equity' | 'cost' | 'payruns') => href('comp', tab),
+  comp: (tab?: 'table' | 'components' | 'plan' | 'cost' | 'payruns' | 'bands' | 'variable' | 'benefits' | 'equity') =>
+    href('comp', tab),
   /** Comp and plan > Pay runs, on one pay period when its start date is given. */
   payRun: (periodStart?: string) => href('comp', 'payruns', periodStart),
   // Compliance

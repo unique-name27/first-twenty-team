@@ -1,15 +1,21 @@
-// Org chart: a keyboard-navigable tree (role=tree) built from managerId. Arrow keys move, Right and
-// Left expand or collapse, Home and End jump, Enter opens the profile. Planned roles from the
-// headcount plan show as dashed boxes; incoming people are marked 'Starts Oct 19'.
-import { type CSSProperties, useMemo, useRef, useState } from 'react'
+// Org chart: a top-down tree of boxes built from managerId, people without a manager on top. Under each
+// manager, the biggest teams (up to 4) sit side by side; everyone else, smaller teams included, stacks
+// in one column joined by a line down its side, with a stacked team's people indented under their
+// manager. So a company of 20 fits a laptop screen without scrolling sideways.
+// It stays a keyboard-navigable tree (role=tree, nested role=group): Up and Down move through the people
+// in reading order, Right and Left expand or collapse, Home and End jump, Enter opens the profile. The
+// keys are not spelled out on the page; the tree role announces them. Planned roles from the headcount
+// plan show as dashed boxes; incoming people are marked 'Starts Oct 19'. On a screen too narrow even
+// for that (a phone), the chart scrolls sideways inside its own frame; the page never does.
+import { type ReactNode, useMemo, useRef, useState } from 'react'
 import { links, navigate } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { fullName, onLeave } from '@/domain/people'
 import type { PlanSlot } from '@/domain/types'
 import { fmtQuarter, fmtShort, today } from '@/lib/dates'
 import { useDB } from '@/store/db'
-import { Avatar, Badge, Button, cx, Icon, Kbd, Switch } from '@/ui'
-import { allOrgIds, buildOrgTree, type OrgNode, visibleOrgNodes } from './helpers'
+import { Badge, Button, cx, Icon, Switch } from '@/ui'
+import { allOrgIds, buildOrgTree, type OrgNode, orgColumns, teamsFirst, visibleOrgNodes } from './helpers'
 import { EmpNo } from './parts'
 
 const SLOT_STATUS: Record<PlanSlot['status'], string> = {
@@ -24,6 +30,9 @@ function countDescendants(n: OrgNode): number {
   return n.children.reduce((t, c) => t + 1 + countDescendants(c), 0)
 }
 
+/** The line weight shared by every connector, so the bars and the stems meet. */
+const LINK = 'ft-orgchart__link pointer-events-none border-line-strong'
+
 export function OrgChart() {
   const db = useDB((s) => s.db)
   const viewer = useViewer()
@@ -32,7 +41,7 @@ export function OrgChart() {
   const [showPlanned, setShowPlanned] = useState(true)
   const [showContractors, setShowContractors] = useState(false)
   const roots = useMemo(
-    () => buildOrgTree(db, t, { planned: canPlan && showPlanned, contractors: showContractors }),
+    () => teamsFirst(buildOrgTree(db, t, { planned: canPlan && showPlanned, contractors: showContractors })),
     [db, t, canPlan, showPlanned, showContractors],
   )
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
@@ -68,9 +77,11 @@ export function OrgChart() {
     }
   }
 
-  const onKey = (e: React.KeyboardEvent, i: number) => {
+  const onKey = (e: React.KeyboardEvent, n: OrgNode) => {
+    // Nested treeitems: a key on a report must not also act on every manager above it.
+    if (e.target !== e.currentTarget) return
+    const i = visible.findIndex((v) => v.node.id === n.id)
     const row = visible[i]
-    const n = row.node
     const hasKids = n.children.length > 0
     const isOpen = expanded.has(n.id)
     switch (e.key) {
@@ -98,7 +109,7 @@ export function OrgChart() {
       case 'ArrowLeft':
         e.preventDefault()
         if (hasKids && isOpen) toggle(n.id, false)
-        else if (row.parentId) focus(row.parentId)
+        else if (row?.parentId) focus(row.parentId)
         break
       case 'Enter':
         e.preventDefault()
@@ -111,14 +122,209 @@ export function OrgChart() {
     }
   }
 
-  const siblingsOf = (parentId: string | null) => visible.filter((v) => v.parentId === parentId)
+  const labelOf = (n: OrgNode) => {
+    const p = n.person
+    const incoming = !!p && p.startDate > t
+    const leave = p ? onLeave(db, p.id, t) : undefined
+    return n.kind === 'person' && p
+      ? `#${p.hireNumber} ${fullName(p)}, ${p.title}${incoming ? `, starts ${fmtShort(p.startDate)}` : ''}${leave ? ', on leave' : ''}`
+      : n.kind === 'planned' && n.slot
+        ? `Planned role: ${n.slot.title}, ${fmtQuarter(n.slot.quarter)}, ${SLOT_STATUS[n.slotStatus ?? 'planned']}`
+        : n.contractor
+          ? `${n.kind === 'advisor' ? 'Advisor' : 'Contractor'}: ${n.contractor.entityName || n.contractor.name}`
+          : n.id
+  }
+
+  /** One box: the person's number and name, their title, then any badges. */
+  const box = (n: OrgNode, hasKids: boolean, isOpen: boolean): ReactNode => {
+    const p = n.person
+    const incoming = !!p && p.startDate > t
+    const leave = p ? onLeave(db, p.id, t) : undefined
+    const badges =
+      n.kind === 'person' && p ? (
+        incoming || leave ? (
+          <>
+            {incoming && (
+              <Badge tone="accent" icon="calendar">
+                Starts {fmtShort(p.startDate)}
+              </Badge>
+            )}
+            {leave && <Badge tone="neutral">On leave</Badge>}
+          </>
+        ) : null
+      ) : n.kind === 'planned' && n.slot ? (
+        <Badge tone={n.slotStatus === 'open' ? 'accent' : 'outline'}>{SLOT_STATUS[n.slotStatus ?? 'planned']}</Badge>
+      ) : n.contractor ? (
+        <Badge tone="outline">{n.kind === 'advisor' ? 'Advisor' : 'Contractor'}</Badge>
+      ) : null
+    return (
+      <div
+        className={cx(
+          'ft-orgnode',
+          n.kind === 'planned' ? 'ft-orgnode--planned' : n.kind === 'person' ? 'ft-orgnode--person' : 'ft-orgnode--contractor',
+          active === n.id && 'ft-orgnode--active',
+          'flex w-36 flex-col items-stretch rounded-md text-center transition-colors',
+          n.kind === 'planned'
+            ? 'border-2 border-dashed border-line-strong bg-surface'
+            : n.kind === 'person'
+              ? 'border border-line-strong bg-surface hover:border-ink-3'
+              : 'border border-dotted border-line-strong bg-surface-2 hover:border-ink-3',
+          active === n.id && 'border-accent',
+        )}
+      >
+        <span className="flex flex-col items-center gap-0.5 px-3 py-2.5">
+          {n.kind === 'person' && p ? (
+            <>
+              <span className="flex flex-wrap items-baseline justify-center gap-x-1.5">
+                <EmpNo n={p.hireNumber} />
+                <span className="font-semibold text-ink">{fullName(p)}</span>
+              </span>
+              <span className="text-[13px] text-ink-3">{p.title}</span>
+            </>
+          ) : n.kind === 'planned' && n.slot ? (
+            <>
+              <span className="font-semibold text-ink-2">{n.slot.title}</span>
+              <span className="text-[13px] text-ink-3">
+                Planned for {fmtQuarter(n.slot.quarter)}
+                {n.slot.isBackfill ? ', backfill' : ''}
+              </span>
+            </>
+          ) : n.contractor ? (
+            <>
+              <span className="font-semibold text-ink">{n.contractor.entityName || n.contractor.name}</span>
+              <span className="line-clamp-2 text-[13px] text-ink-3">{n.contractor.scope}</span>
+            </>
+          ) : null}
+          {badges && <span className="mt-1 flex flex-wrap justify-center gap-1.5">{badges}</span>}
+        </span>
+        {hasKids && (
+          // The mouse way to open or close a team; the keyboard uses Right and Left on the box itself.
+          <span
+            aria-hidden
+            onClick={(e) => {
+              e.stopPropagation()
+              setFocusId(n.id)
+              toggle(n.id)
+            }}
+            className="ft-orgnode__toggle flex min-h-10 items-center justify-center gap-1 border-t border-line text-[13px] text-ink-3 hover:bg-surface-2 hover:text-ink"
+            title={isOpen ? 'Collapse' : 'Expand'}
+          >
+            <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={16} />
+            {countDescendants(n)} below
+          </span>
+        )}
+      </div>
+    )
+  }
+
+  /** The treeitem props and handlers every box shares. */
+  const itemProps = (n: OrgNode, level: number, setsize: number, posinset: number) => {
+    const hasKids = n.children.length > 0
+    const label = labelOf(n)
+    return {
+      ref: (el: HTMLLIElement | null) => {
+        if (el) refs.current.set(n.id, el)
+        else refs.current.delete(n.id)
+      },
+      role: 'treeitem',
+      'aria-level': level,
+      'aria-setsize': setsize,
+      'aria-posinset': posinset,
+      'aria-expanded': hasKids ? expanded.has(n.id) : undefined,
+      'aria-selected': active === n.id,
+      'aria-label': hasKids ? `${label}, ${countDescendants(n)} below` : label,
+      tabIndex: active === n.id ? 0 : -1,
+      onKeyDown: (e: React.KeyboardEvent) => onKey(e, n),
+      onFocus: (e: React.FocusEvent) => {
+        if (e.target === e.currentTarget) setFocusId(n.id)
+      },
+      onClick: (e: React.MouseEvent) => {
+        // Only the box opens a profile: a click in the space around a team does nothing.
+        if (!(e.target as Element).closest('.ft-orgnode') || (e.target as Element).closest('[role="treeitem"]') !== e.currentTarget) return
+        setFocusId(n.id)
+        openNode(n)
+      },
+    } as const
+  }
+
+  /** A manager's open team below their box: a stem, then the group. */
+  const below = (n: OrgNode, level: number): ReactNode =>
+    n.children.length > 0 && expanded.has(n.id) ? (
+      <>
+        <span aria-hidden className={cx(LINK, 'block h-5 border-l-2')} />
+        <ul role="group" className="flex items-start">
+          {siblings(n.children, level + 1, n.id)}
+        </ul>
+      </>
+    ) : null
+
+  /** The bar over one column and the stem down into it. Columns hang from a shared bar under the manager. */
+  const hang = (col: number, cols: number): ReactNode => (
+    <>
+      {col > 0 && <span aria-hidden className={cx(LINK, 'absolute top-0 left-0 w-1/2 border-t-2')} />}
+      {col < cols - 1 && <span aria-hidden className={cx(LINK, 'absolute top-0 right-0 w-1/2 border-t-2')} />}
+      <span aria-hidden className={cx(LINK, 'absolute top-0 left-[calc(50%-1px)] h-5 border-l-2')} />
+    </>
+  )
+
+  /**
+   * Boxes in a stacked column: a line down the left side with a short tick to each box. A stacked team's
+   * open reports stack again, indented under their manager's box.
+   */
+  const stackItems = (list: OrgNode[], level: number, setsize: number, firstPos: number, connected: boolean): ReactNode =>
+    list.map((n, j) => {
+      const hasKids = n.children.length > 0
+      const isOpen = expanded.has(n.id)
+      return (
+        <li key={n.id} {...itemProps(n, level, setsize, firstPos + j)} className={cx('ft-orgchart__item relative cursor-pointer', (connected || j > 0) && 'pt-2')}>
+          {connected && (
+            <>
+              <span aria-hidden className={cx(LINK, 'absolute top-0 -left-[9px] border-l-2', j < list.length - 1 ? 'h-full' : 'h-[30px]')} />
+              <span aria-hidden className={cx(LINK, 'absolute top-[30px] -left-[9px] w-[9px] border-t-2')} />
+            </>
+          )}
+          {box(n, hasKids, isOpen)}
+          {hasKids && isOpen && (
+            <ul role="group" className="relative flex flex-col pl-4">
+              {stackItems(n.children, level + 1, n.children.length, 1, true)}
+            </ul>
+          )}
+        </li>
+      )
+    })
+
+  /**
+   * One manager's reports (or the top row), already in teamsFirst order: the biggest teams get a column
+   * each, side by side, and everyone else shares one last column, stacked.
+   */
+  const siblings = (list: OrgNode[], level: number, parentId: string | null): ReactNode => {
+    const { columns, stacked } = orgColumns(list)
+    const cols = columns.length + (stacked.length > 0 ? 1 : 0)
+    return (
+      <>
+        {columns.map((n, i) => (
+          <li key={n.id} {...itemProps(n, level, list.length, i + 1)} className={cx('ft-orgchart__item relative flex cursor-pointer flex-col items-center px-1', parentId && 'pt-5')}>
+            {parentId && hang(i, cols)}
+            {box(n, true, expanded.has(n.id))}
+            {below(n, level)}
+          </li>
+        ))}
+        {stacked.length > 0 && (
+          <li role="none" className={cx('relative flex flex-col items-center px-1', parentId && 'pt-5')}>
+            {parentId && hang(cols - 1, cols)}
+            <ul role="none" className={cx('relative flex flex-col', parentId && 'pl-4')}>
+              {parentId && <span aria-hidden className={cx(LINK, 'absolute top-0 right-1/2 left-[7px] border-t-2')} />}
+              {stackItems(stacked, level, list.length, columns.length + 1, !!parentId)}
+            </ul>
+          </li>
+        )}
+      </>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13.5px] text-ink-3">
-          <Kbd>↑</Kbd> <Kbd>↓</Kbd> move, <Kbd>→</Kbd> <Kbd>←</Kbd> expand or collapse, <Kbd>Enter</Kbd> opens the profile.
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" icon="plus" onClick={() => setCollapsed(new Set())}>
             Expand all
@@ -132,148 +338,12 @@ export function OrgChart() {
         {canPlan && <Switch checked={showPlanned} onChange={setShowPlanned} label="Show planned roles" />}
         <Switch checked={showContractors} onChange={setShowContractors} label="Show contractors and advisors" />
       </div>
-      <ul role="tree" aria-label="Org chart" className="flex flex-col gap-1.5">
-        {visible.map((row, i) => {
-          const n = row.node
-          const hasKids = n.children.length > 0
-          const isOpen = expanded.has(n.id)
-          const sibs = siblingsOf(row.parentId)
-          const pos = sibs.findIndex((s) => s.node.id === n.id) + 1
-          const p = n.person
-          const incoming = !!p && p.startDate > t
-          const leave = p ? onLeave(db, p.id, t) : undefined
-          const label =
-            n.kind === 'person' && p
-              ? `#${p.hireNumber} ${fullName(p)}, ${p.title}${incoming ? `, starts ${fmtShort(p.startDate)}` : ''}${leave ? ', on leave' : ''}`
-              : n.kind === 'planned' && n.slot
-                ? `Planned role: ${n.slot.title}, ${fmtQuarter(n.slot.quarter)}, ${SLOT_STATUS[n.slotStatus ?? 'planned']}`
-                : n.contractor
-                  ? `${n.kind === 'advisor' ? 'Advisor' : 'Contractor'}: ${n.contractor.entityName || n.contractor.name}`
-                  : n.id
-          // On phones (4vw < 22px) the indent stops growing after three levels so deep rows keep room for their text.
-          const indent = `min(${(row.level - 1) * 22}px, ${Math.min(row.level - 1, 3) * 4}vw)`
-          // The step from the parent's indent to this row's (22px, or 4vw on phones up to level 4), for looks
-          // that draw connectors (docs/LOOKS.md: --ft-indent-step on the treeitem).
-          const parentIndent = `min(${Math.max(0, row.level - 2) * 22}px, ${Math.min(Math.max(0, row.level - 2), 3) * 4}vw)`
-          const indentVars = { '--ft-level': row.level, '--ft-indent': indent, '--ft-indent-step': `calc(${indent} - ${parentIndent})` } as CSSProperties
-          // Badges sit under the title on phones (they wrap there) and at the row's end from sm up.
-          const badges =
-            n.kind === 'person' && p ? (
-              incoming || leave || (hasKids && !isOpen) ? (
-                <>
-                  {incoming && (
-                    <Badge tone="accent" icon="calendar">
-                      Starts {fmtShort(p.startDate)}
-                    </Badge>
-                  )}
-                  {leave && <Badge tone="neutral">On leave</Badge>}
-                  {hasKids && !isOpen && <Badge tone="outline">{countDescendants(n)} below</Badge>}
-                </>
-              ) : null
-            ) : n.kind === 'planned' && n.slot ? (
-              <Badge tone={n.slotStatus === 'open' ? 'accent' : 'outline'}>{SLOT_STATUS[n.slotStatus ?? 'planned']}</Badge>
-            ) : n.contractor ? (
-              <Badge tone="outline">{n.kind === 'advisor' ? 'Advisor' : 'Contractor'}</Badge>
-            ) : null
-          return (
-            <li
-              key={n.id}
-              ref={(el) => {
-                if (el) refs.current.set(n.id, el)
-                else refs.current.delete(n.id)
-              }}
-              role="treeitem"
-              aria-level={row.level}
-              aria-setsize={sibs.length}
-              aria-posinset={pos}
-              aria-expanded={hasKids ? isOpen : undefined}
-              aria-selected={active === n.id}
-              aria-label={hasKids ? `${label}, ${countDescendants(n)} below` : label}
-              tabIndex={active === n.id ? 0 : -1}
-              onKeyDown={(e) => onKey(e, i)}
-              onFocus={() => setFocusId(n.id)}
-              onClick={() => {
-                setFocusId(n.id)
-                openNode(n)
-              }}
-              className="relative cursor-pointer rounded-xl"
-              style={{ marginLeft: indent, ...indentVars }}
-            >
-              {row.level > 1 && <span aria-hidden className="ft-orgnode__elbow absolute top-0 -left-3 h-1/2 w-3 rounded-bl-md border-b-2 border-l-2 border-line" />}
-              <div
-                className={cx(
-                  'ft-orgnode',
-                  n.kind === 'planned' ? 'ft-orgnode--planned' : n.kind === 'person' ? 'ft-orgnode--person' : 'ft-orgnode--contractor',
-                  active === n.id && 'ft-orgnode--active',
-                  'flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl px-3 py-2 transition-colors sm:flex-nowrap',
-                  n.kind === 'planned'
-                    ? 'border-2 border-dashed border-line-strong bg-transparent'
-                    : n.kind === 'person'
-                      ? 'border border-line bg-surface shadow-card hover:border-line-strong'
-                      : 'border border-line bg-surface-2/60 hover:border-line-strong',
-                  active === n.id && 'border-accent',
-                )}
-              >
-                {hasKids ? (
-                  <span
-                    aria-hidden
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setFocusId(n.id)
-                      toggle(n.id)
-                    }}
-                    className="-ml-1 inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink"
-                    title={isOpen ? 'Collapse' : 'Expand'}
-                  >
-                    <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={18} />
-                  </span>
-                ) : (
-                  <span aria-hidden className="-ml-1 w-9 shrink-0" />
-                )}
-                {n.kind === 'person' && p ? (
-                  <>
-                    <Avatar name={fullName(p)} size={34} />
-                    <span className="min-w-0 flex-1 basis-[50%]">
-                      <span className="flex flex-wrap items-baseline gap-x-1.5">
-                        <EmpNo n={p.hireNumber} />
-                        <span className="font-semibold text-ink">{fullName(p)}</span>
-                      </span>
-                      <span className="block text-[13px] text-ink-3 sm:truncate">{p.title}</span>
-                      {badges && <span className="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">{badges}</span>}
-                    </span>
-                    {badges && <span className="flex shrink-0 flex-wrap justify-end gap-1.5 max-sm:hidden">{badges}</span>}
-                  </>
-                ) : n.kind === 'planned' && n.slot ? (
-                  <>
-                    <span aria-hidden className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-2 border-dashed border-line-strong text-ink-3">
-                      <Icon name="plus" size={16} />
-                    </span>
-                    <span className="min-w-0 flex-1 basis-[50%]">
-                      <span className="block font-semibold text-ink-2">{n.slot.title}</span>
-                      <span className="block text-[13px] text-ink-3">
-                        Planned for {fmtQuarter(n.slot.quarter)}
-                        {n.slot.isBackfill ? ', backfill' : ''}
-                      </span>
-                      <span className="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">{badges}</span>
-                    </span>
-                    <span className="shrink-0 max-sm:hidden">{badges}</span>
-                  </>
-                ) : n.contractor ? (
-                  <>
-                    <Avatar name={n.contractor.name} size={34} muted />
-                    <span className="min-w-0 flex-1 basis-[50%]">
-                      <span className="block font-semibold text-ink">{n.contractor.entityName || n.contractor.name}</span>
-                      <span className="line-clamp-2 block text-[13px] text-ink-3 sm:line-clamp-1">{n.contractor.scope}</span>
-                      <span className="mt-1.5 flex flex-wrap gap-1.5 sm:hidden">{badges}</span>
-                    </span>
-                    <span className="shrink-0 max-sm:hidden">{badges}</span>
-                  </>
-                ) : null}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+      {/* Too wide for a phone, the chart scrolls sideways in here; w-max with min-w-full centers a narrower one. */}
+      <div className="ft-orgchart overflow-x-auto pb-2">
+        <ul role="tree" aria-label="Org chart" className="mx-auto flex w-max min-w-full items-start justify-center gap-6 py-1">
+          {siblings(roots, 1, null)}
+        </ul>
+      </div>
       {visible.length === 0 && <p className="text-[14px] text-ink-3">No one to show yet.</p>}
       <p className="text-[13px] text-ink-3">
         Built from each person's manager. Change a manager with Change job or pay on their profile.{' '}
