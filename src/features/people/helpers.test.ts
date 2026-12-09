@@ -41,7 +41,9 @@ import {
   scopeSummary,
   splitName,
   startsInText,
+  orgColumns,
   taskOwnerText,
+  teamsFirst,
   titleFromScope,
   visibleOrgNodes,
   visibleTasks,
@@ -121,6 +123,21 @@ describe('org chart', () => {
     const open = visibleOrgNodes(roots, new Set(['p-founder']))
     expect(open[0].level).toBe(1)
     expect(open.slice(1).every((x) => x.level === 2 && x.parentId === 'p-founder')).toBe(true)
+  })
+  it('gives the biggest teams a column each and stacks everyone else, in that order', () => {
+    const leaf = (id: string) => ({ id, kind: 'person' as const, children: [] })
+    const team = (id: string, kids: string[]) => ({ id, kind: 'person' as const, children: kids.map(leaf) })
+    const reports = [leaf('a'), team('b', ['b2', 'b1']), leaf('c'), team('d', ['d1']), team('e', ['e1', 'e2', 'e3']), team('f', ['f1']), team('g', ['g1'])]
+    // e (3) and b (2) lead; d, f and g tie at 1, so the earlier ones win the last two columns.
+    const split = orgColumns(reports)
+    expect(split.columns.map((n) => n.id)).toEqual(['b', 'd', 'e', 'f'])
+    expect(split.stacked.map((n) => n.id)).toEqual(['a', 'c', 'g'])
+    const out = teamsFirst([{ id: 'ceo', kind: 'person' as const, children: reports }])
+    expect(out[0].children.map((n) => n.id)).toEqual(['b', 'd', 'e', 'f', 'a', 'c', 'g'])
+    expect(out[0].children[0].children.map((n) => n.id)).toEqual(['b2', 'b1'])
+    // The arrow keys follow the same order, a stacked team's people right after it.
+    expect(visibleOrgNodes(out, new Set(['ceo', 'b', 'g'])).map((x) => x.node.id)).toEqual(['ceo', 'b', 'b2', 'b1', 'd', 'e', 'f', 'a', 'c', 'g', 'g1'])
+    expect(reports[0].id).toBe('a')
   })
   it('can include contractors under their manager', () => {
     const roots = buildOrgTree(db, TODAY, { planned: false, contractors: true })

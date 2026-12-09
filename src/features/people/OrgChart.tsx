@@ -1,9 +1,12 @@
-// Org chart: a top-down tree of boxes built from managerId, people without a manager on top and each
-// manager's reports in a row below them, joined by lines. It stays a keyboard-navigable tree
-// (role=tree, nested role=group): Up and Down move through the people in reading order, Right and Left
-// expand or collapse, Home and End jump, Enter opens the profile. Planned roles from the headcount plan
-// show as dashed boxes; incoming people are marked 'Starts Oct 19'. The chart scrolls sideways inside
-// its own frame when it is wider than the screen, opening centered on the top box; the page never does.
+// Org chart: a top-down tree of boxes built from managerId, people without a manager on top. Under each
+// manager, the biggest teams (up to 4) sit side by side; everyone else, smaller teams included, stacks
+// in one column joined by a line down its side, with a stacked team's people indented under their
+// manager. So a company of 20 fits a laptop screen without scrolling sideways.
+// It stays a keyboard-navigable tree (role=tree, nested role=group): Up and Down move through the people
+// in reading order, Right and Left expand or collapse, Home and End jump, Enter opens the profile. The
+// keys are not spelled out on the page; the tree role announces them. Planned roles from the headcount
+// plan show as dashed boxes; incoming people are marked 'Starts Oct 19'. On a screen too narrow even
+// for that (a phone), the chart scrolls sideways inside its own frame; the page never does.
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { links, navigate } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
@@ -11,8 +14,8 @@ import { fullName, onLeave } from '@/domain/people'
 import type { PlanSlot } from '@/domain/types'
 import { fmtQuarter, fmtShort, today } from '@/lib/dates'
 import { useDB } from '@/store/db'
-import { Badge, Button, cx, Icon, Kbd, Switch } from '@/ui'
-import { allOrgIds, buildOrgTree, type OrgNode, visibleOrgNodes } from './helpers'
+import { Badge, Button, cx, Icon, Switch } from '@/ui'
+import { allOrgIds, buildOrgTree, type OrgNode, orgColumns, teamsFirst, visibleOrgNodes } from './helpers'
 import { EmpNo } from './parts'
 
 const SLOT_STATUS: Record<PlanSlot['status'], string> = {
@@ -38,7 +41,7 @@ export function OrgChart() {
   const [showPlanned, setShowPlanned] = useState(true)
   const [showContractors, setShowContractors] = useState(false)
   const roots = useMemo(
-    () => buildOrgTree(db, t, { planned: canPlan && showPlanned, contractors: showContractors }),
+    () => teamsFirst(buildOrgTree(db, t, { planned: canPlan && showPlanned, contractors: showContractors })),
     [db, t, canPlan, showPlanned, showContractors],
   )
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
@@ -176,7 +179,7 @@ export function OrgChart() {
           'ft-orgnode',
           n.kind === 'planned' ? 'ft-orgnode--planned' : n.kind === 'person' ? 'ft-orgnode--person' : 'ft-orgnode--contractor',
           active === n.id && 'ft-orgnode--active',
-          'flex w-48 flex-col items-stretch rounded-md text-center transition-colors',
+          'flex w-36 flex-col items-stretch rounded-md text-center transition-colors',
           n.kind === 'planned'
             ? 'border-2 border-dashed border-line-strong bg-surface'
             : n.kind === 'person'
@@ -230,65 +233,114 @@ export function OrgChart() {
     )
   }
 
-  /** A row of siblings. Below the top row, each one hangs from a shared bar under its manager. */
-  const branch = (list: OrgNode[], level: number, parentId: string | null): ReactNode =>
-    list.map((n, idx) => {
+  /** The treeitem props and handlers every box shares. */
+  const itemProps = (n: OrgNode, level: number, setsize: number, posinset: number) => {
+    const hasKids = n.children.length > 0
+    const label = labelOf(n)
+    return {
+      ref: (el: HTMLLIElement | null) => {
+        if (el) refs.current.set(n.id, el)
+        else refs.current.delete(n.id)
+      },
+      role: 'treeitem',
+      'aria-level': level,
+      'aria-setsize': setsize,
+      'aria-posinset': posinset,
+      'aria-expanded': hasKids ? expanded.has(n.id) : undefined,
+      'aria-selected': active === n.id,
+      'aria-label': hasKids ? `${label}, ${countDescendants(n)} below` : label,
+      tabIndex: active === n.id ? 0 : -1,
+      onKeyDown: (e: React.KeyboardEvent) => onKey(e, n),
+      onFocus: (e: React.FocusEvent) => {
+        if (e.target === e.currentTarget) setFocusId(n.id)
+      },
+      onClick: (e: React.MouseEvent) => {
+        // Only the box opens a profile: a click in the space around a team does nothing.
+        if (!(e.target as Element).closest('.ft-orgnode') || (e.target as Element).closest('[role="treeitem"]') !== e.currentTarget) return
+        setFocusId(n.id)
+        openNode(n)
+      },
+    } as const
+  }
+
+  /** A manager's open team below their box: a stem, then the group. */
+  const below = (n: OrgNode, level: number): ReactNode =>
+    n.children.length > 0 && expanded.has(n.id) ? (
+      <>
+        <span aria-hidden className={cx(LINK, 'block h-5 border-l-2')} />
+        <ul role="group" className="flex items-start">
+          {siblings(n.children, level + 1, n.id)}
+        </ul>
+      </>
+    ) : null
+
+  /** The bar over one column and the stem down into it. Columns hang from a shared bar under the manager. */
+  const hang = (col: number, cols: number): ReactNode => (
+    <>
+      {col > 0 && <span aria-hidden className={cx(LINK, 'absolute top-0 left-0 w-1/2 border-t-2')} />}
+      {col < cols - 1 && <span aria-hidden className={cx(LINK, 'absolute top-0 right-0 w-1/2 border-t-2')} />}
+      <span aria-hidden className={cx(LINK, 'absolute top-0 left-[calc(50%-1px)] h-5 border-l-2')} />
+    </>
+  )
+
+  /**
+   * Boxes in a stacked column: a line down the left side with a short tick to each box. A stacked team's
+   * open reports stack again, indented under their manager's box.
+   */
+  const stackItems = (list: OrgNode[], level: number, setsize: number, firstPos: number, connected: boolean): ReactNode =>
+    list.map((n, j) => {
       const hasKids = n.children.length > 0
       const isOpen = expanded.has(n.id)
-      const label = labelOf(n)
       return (
-        <li
-          key={n.id}
-          ref={(el) => {
-            if (el) refs.current.set(n.id, el)
-            else refs.current.delete(n.id)
-          }}
-          role="treeitem"
-          aria-level={level}
-          aria-setsize={list.length}
-          aria-posinset={idx + 1}
-          aria-expanded={hasKids ? isOpen : undefined}
-          aria-selected={active === n.id}
-          aria-label={hasKids ? `${label}, ${countDescendants(n)} below` : label}
-          tabIndex={active === n.id ? 0 : -1}
-          onKeyDown={(e) => onKey(e, n)}
-          onFocus={(e) => {
-            if (e.target === e.currentTarget) setFocusId(n.id)
-          }}
-          onClick={(e) => {
-            // Only the box opens a profile: a click in the space around a team does nothing.
-            if (!(e.target as Element).closest('.ft-orgnode') || (e.target as Element).closest('[role="treeitem"]') !== e.currentTarget) return
-            setFocusId(n.id)
-            openNode(n)
-          }}
-          className={cx('ft-orgchart__item relative flex cursor-pointer flex-col items-center px-2', parentId && 'pt-5')}
-        >
-          {parentId && (
+        <li key={n.id} {...itemProps(n, level, setsize, firstPos + j)} className={cx('ft-orgchart__item relative cursor-pointer', (connected || j > 0) && 'pt-2')}>
+          {connected && (
             <>
-              {idx > 0 && <span aria-hidden className={cx(LINK, 'absolute top-0 left-0 w-1/2 border-t-2')} />}
-              {idx < list.length - 1 && <span aria-hidden className={cx(LINK, 'absolute top-0 right-0 w-1/2 border-t-2')} />}
-              <span aria-hidden className={cx(LINK, 'absolute top-0 left-[calc(50%-1px)] h-5 border-l-2')} />
+              <span aria-hidden className={cx(LINK, 'absolute top-0 -left-[9px] border-l-2', j < list.length - 1 ? 'h-full' : 'h-[30px]')} />
+              <span aria-hidden className={cx(LINK, 'absolute top-[30px] -left-[9px] w-[9px] border-t-2')} />
             </>
           )}
           {box(n, hasKids, isOpen)}
           {hasKids && isOpen && (
-            <>
-              <span aria-hidden className={cx(LINK, 'block h-5 border-l-2')} />
-              <ul role="group" className="flex items-start">
-                {branch(n.children, level + 1, n.id)}
-              </ul>
-            </>
+            <ul role="group" className="relative flex flex-col pl-4">
+              {stackItems(n.children, level + 1, n.children.length, 1, true)}
+            </ul>
           )}
         </li>
       )
     })
 
+  /**
+   * One manager's reports (or the top row), already in teamsFirst order: the biggest teams get a column
+   * each, side by side, and everyone else shares one last column, stacked.
+   */
+  const siblings = (list: OrgNode[], level: number, parentId: string | null): ReactNode => {
+    const { columns, stacked } = orgColumns(list)
+    const cols = columns.length + (stacked.length > 0 ? 1 : 0)
+    return (
+      <>
+        {columns.map((n, i) => (
+          <li key={n.id} {...itemProps(n, level, list.length, i + 1)} className={cx('ft-orgchart__item relative flex cursor-pointer flex-col items-center px-1', parentId && 'pt-5')}>
+            {parentId && hang(i, cols)}
+            {box(n, true, expanded.has(n.id))}
+            {below(n, level)}
+          </li>
+        ))}
+        {stacked.length > 0 && (
+          <li role="none" className={cx('relative flex flex-col items-center px-1', parentId && 'pt-5')}>
+            {parentId && hang(cols - 1, cols)}
+            <ul role="none" className={cx('relative flex flex-col', parentId && 'pl-4')}>
+              {parentId && <span aria-hidden className={cx(LINK, 'absolute top-0 right-1/2 left-[7px] border-t-2')} />}
+              {stackItems(stacked, level, list.length, columns.length + 1, !!parentId)}
+            </ul>
+          </li>
+        )}
+      </>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[13.5px] text-ink-3">
-          <Kbd>↑</Kbd> <Kbd>↓</Kbd> move, <Kbd>→</Kbd> <Kbd>←</Kbd> expand or collapse, <Kbd>Enter</Kbd> opens the profile.
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" icon="plus" onClick={() => setCollapsed(new Set())}>
             Expand all
@@ -302,10 +354,10 @@ export function OrgChart() {
         {canPlan && <Switch checked={showPlanned} onChange={setShowPlanned} label="Show planned roles" />}
         <Switch checked={showContractors} onChange={setShowContractors} label="Show contractors and advisors" />
       </div>
-      {/* Wider than the screen, the chart scrolls sideways in here; w-max with min-w-full centers a narrow one. */}
+      {/* Too wide for a phone, the chart scrolls sideways in here; w-max with min-w-full centers a narrower one. */}
       <div ref={frameRef} className="ft-orgchart overflow-x-auto pb-2">
         <ul role="tree" aria-label="Org chart" className="mx-auto flex w-max min-w-full items-start justify-center gap-6 py-1">
-          {branch(roots, 1, null)}
+          {siblings(roots, 1, null)}
         </ul>
       </div>
       {visible.length === 0 && <p className="text-[14px] text-ink-3">No one to show yet.</p>}
