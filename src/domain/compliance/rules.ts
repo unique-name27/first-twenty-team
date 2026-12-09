@@ -370,7 +370,7 @@ export const RULES: ComplianceRule[] = [
     ],
     citation: SRC.i9,
     category: 'hiring',
-    lawIds: ['b-i9-deadlines', 'b-i9-retention', 'b-i9-edition'],
+    lawIds: ['b-i9-deadlines', 'b-i9-retention', 'b-i9-edition', 'b-i9-reverify'],
   }),
   rule({
     id: 'w4-de4',
@@ -1090,7 +1090,7 @@ export const RULES: ComplianceRule[] = [
     id: 'pay-scale-in-postings',
     title: 'Pay scale in every job posting',
     summary:
-      'At 15 employees, every job posting must show a good-faith pay range in the posting itself (not a link), including posts by recruiters and job boards. The app blocks marking a job posted without a range once employees plus accepted offers reach 15.',
+      'At 15 employees, every job posting must show a good-faith pay range in the posting itself (not a link), including posts by recruiters and job boards. The app blocks marking a job posted without a range once employees plus accepted offers reach 15, and a job in New York from 4 (Labor Law 194-b).',
     jurisdiction: 'california',
     trigger: { kind: 'headcount', n: 15, method: 'w2_one_in_ca' },
     countMethod: `${W2} At least one employee must be in California. The posting block also counts accepted offers.`,
