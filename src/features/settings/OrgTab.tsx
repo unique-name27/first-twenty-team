@@ -443,7 +443,7 @@ function LevelsPanel() {
       subtitle={
         <>
           The ladder offers and bands use. Band amounts live in{' '}
-          <TextLink href={links.comp('bands')}>Compensation, Base salary</TextLink>.
+          <TextLink href={links.comp('bands')}>Compensation, Components, Base salary</TextLink>.
         </>
       }
       icon="layers"

@@ -37,10 +37,11 @@ const PAGES: Array<{
   { label: 'Interview kits', href: links.hiring('kits'), keywords: 'role templates scorecards questions', section: 'hiring' },
   { label: 'Directory', href: links.people('directory'), keywords: 'people employees team', section: 'people' },
   { label: 'Org chart', href: links.people('org'), keywords: 'people managers reporting', section: 'people' },
-  { label: 'First twenty wall', href: links.people('wall'), keywords: 'people seats employee numbers', section: 'people' },
   { label: 'Checklists', href: links.people('checklists'), keywords: 'onboarding offboarding tasks i-9 de 34', section: 'people', show: notEmployee },
   { label: 'Time off', href: links.people('timeoff'), keywords: 'vacation sick leave pto calendar holidays', section: 'people', show: notEmployee },
   { label: 'Contractors and advisors', href: links.people('contractors'), keywords: 'ab5 1099 de 542 w-9', section: 'people', show: isAdmin },
+  { label: 'Retention', href: links.people('retention'), keywords: 'turnover attrition tenure absence exits', section: 'people', show: isAdmin },
+  { label: 'Engagement', href: links.people('engagement'), keywords: 'check-ins pulse survey satisfaction', section: 'people', show: isAdmin },
   { label: 'Headcount plan', href: links.comp('plan'), keywords: 'plan quarters roles budget board', section: 'comp' },
   { label: 'Base salary', href: links.comp('bands'), keywords: 'levels and bands pay bands salary ranges levels components', section: 'comp' },
   { label: 'Variable pay', href: links.comp('variable'), keywords: 'bonus commission target ote components', section: 'comp' },
@@ -225,7 +226,7 @@ export function CommandPalette() {
     if (query) {
       const words = query.split(/\s+/)
       for (const l of LOOK_LIST) {
-        const hay = `look ${l.name} theme style skin appearance display ${l.blurb}`.toLowerCase()
+        const hay = `look ${l.id} ${l.name} theme style skin appearance display ${l.blurb}`.toLowerCase()
         if (!words.every((w) => hay.includes(w))) continue
         out.push({
           id: `look-${l.id}`,

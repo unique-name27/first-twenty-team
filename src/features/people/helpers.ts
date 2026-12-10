@@ -1,6 +1,6 @@
-// Pure helpers for the People feature: directory rows and filters, the org tree, the First twenty
-// wall, checklist phases and self-explaining due dates, the AB5 check, contractor paperwork flags and
-// who may see or act on which checklist task. No React here, so everything is unit tested.
+// Pure helpers for the People feature: directory rows and filters, the org tree, checklist phases and
+// self-explaining due dates, the AB5 check, contractor paperwork flags and who may see or act on which
+// checklist task. No React here, so everything is unit tested.
 import { canSeePerson, isInReportingLine } from '@/domain/access'
 import {
   checklistProgress,
@@ -310,6 +310,38 @@ export function buildOrgTree(db: DB, date: ISODate, opts: { planned: boolean; co
 }
 
 /** Depth-first list of nodes that are visible given the expanded set (roots always visible). */
+/** Most side-by-side columns under one manager: 4 teams plus the stacked column fit a laptop screen. */
+export const ORG_MAX_TEAM_COLUMNS = 4
+
+function orgSize(n: OrgNode): number {
+  return n.children.reduce((t, c) => t + 1 + orgSize(c), 0)
+}
+
+/**
+ * Splits a manager's reports for the chart: the biggest teams (at most `max`, ties to the earlier one)
+ * get a column each, in their original order; everyone else, smaller teams included, stacks in one column.
+ */
+export function orgColumns(list: OrgNode[], max = ORG_MAX_TEAM_COLUMNS): { columns: OrgNode[]; stacked: OrgNode[] } {
+  const chosen = new Set(
+    list
+      .map((n, i) => ({ n, i, size: orgSize(n) }))
+      .filter((x) => x.size > 0)
+      .sort((a, b) => b.size - a.size || a.i - b.i)
+      .slice(0, max)
+      .map((x) => x.n.id),
+  )
+  return { columns: list.filter((n) => chosen.has(n.id)), stacked: list.filter((n) => !chosen.has(n.id)) }
+}
+
+/**
+ * The same tree with each manager's reports in the order the chart shows them: the column teams first,
+ * then the stacked ones (orgColumns), so the arrow keys move in the order the boxes appear.
+ */
+export function teamsFirst(list: OrgNode[]): OrgNode[] {
+  const { columns, stacked } = orgColumns(list)
+  return [...columns, ...stacked].map((n) => (n.children.length ? { ...n, children: teamsFirst(n.children) } : n))
+}
+
 export function visibleOrgNodes(roots: OrgNode[], expanded: Set<string>): Array<{ node: OrgNode; level: number; parentId: string | null }> {
   const out: Array<{ node: OrgNode; level: number; parentId: string | null }> = []
   const walk = (list: OrgNode[], level: number, parentId: string | null) => {
@@ -332,36 +364,6 @@ export function allOrgIds(roots: OrgNode[]): string[] {
   }
   walk(roots)
   return out
-}
-
-// ---------------------------------------------------------------------------------------------
-// First twenty wall
-// ---------------------------------------------------------------------------------------------
-
-export type Seat = {
-  /** Seat number, 1-based, in hire order. */
-  n: number
-  kind: 'filled' | 'incoming' | 'alumni' | 'planned' | 'empty'
-  person?: Person
-  slot?: PlanSlot
-  slotStatus?: PlanSlot['status']
-}
-
-/** Seats in hire order: employees (alumni stay as outlined seats), then plan lines, then empty seats to `min`. */
-export function wallSeats(db: DB, date: ISODate, min = 20): Seat[] {
-  const seats: Seat[] = []
-  const people = [...db.people].sort((a, b) => a.hireNumber - b.hireNumber)
-  for (const p of people) {
-    const st = employmentState(p, date)
-    seats.push({ n: seats.length + 1, kind: st === 'former' ? 'alumni' : st === 'incoming' ? 'incoming' : 'filled', person: p })
-  }
-  const open = db.plan
-    .map((s) => ({ s, status: planSlotStatus(db, s) }))
-    .filter((x) => x.status === 'planned' || x.status === 'open' || x.status === 'offer')
-    .sort((a, b) => a.s.targetStart.localeCompare(b.s.targetStart) || a.s.quarter.localeCompare(b.s.quarter))
-  for (const { s, status } of open) seats.push({ n: seats.length + 1, kind: 'planned', slot: s, slotStatus: status })
-  while (seats.length < min) seats.push({ n: seats.length + 1, kind: 'empty' })
-  return seats
 }
 
 // ---------------------------------------------------------------------------------------------

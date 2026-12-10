@@ -45,7 +45,7 @@ export function CompPage({ route }: PageProps) {
         className="mb-5"
         tabs={[
           { key: 'table', label: 'Summary table', href: links.comp('table'), ...(oob ? { count: oob } : {}) },
-          { key: 'components', label: 'Components', href: links.comp('components') },
+          { key: 'components', label: 'Components', href: links.comp('components'), ...(queue ? { count: queue } : {}) },
           { key: 'plan', label: 'Headcount plan', href: links.comp('plan') },
           { key: 'cost', label: 'Cost and runway', href: links.comp('cost') },
           { key: 'payruns', label: 'Pay runs', href: links.comp('payruns') },

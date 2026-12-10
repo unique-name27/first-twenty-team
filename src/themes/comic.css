@@ -95,7 +95,7 @@
   --r-pill: 9999px;
   --border-w: 2px;
   --border-w-strong: 3px;
-  /* shadow-card is mostly cards nested inside panels (kanban, wall, org rows): a small lift only. */
+  /* shadow-card is mostly cards nested inside panels (kanban): a small lift only. */
   --shadow-sm: 2px 2px 0 #15110d;
   --shadow: 2px 2px 0 #15110d;
   --shadow-lg: 7px 7px 0 #15110d;
@@ -511,7 +511,7 @@ html[data-look="comic"] {
     letter-spacing: 0;
   }
 
-  /* Big portraits (person header, the wall) stand up a little. */
+  /* Big portraits stand up a little. */
   :scope[data-look="comic"] .ft-avatar[style*="width: 44px"],
   :scope[data-look="comic"] .ft-avatar[style*="width: 48px"],
   :scope[data-look="comic"] .ft-avatar[style*="width: 64px"] {
@@ -641,7 +641,7 @@ html[data-look="comic"] {
     }
   }
 
-  /* The employee number beside that title: an ink box with a white lettered numeral, as on the wall. */
+  /* The employee number beside that title: an ink box with a white lettered numeral. */
   :scope[data-look="comic"] .ft-personhead .ft-empno {
     padding: 3px 7px 1px;
     background: var(--comic-ink);
@@ -1997,97 +1997,6 @@ html[data-look="comic"] {
   :scope[data-look="comic"][data-reduced-motion] .ft-panel li a.border-bad:not([class^="ft-"]):not([class*=" ft-"]):hover,
   :scope[data-look="comic"][data-reduced-motion] .ft-panel li a.border-bad:not([class^="ft-"]):not([class*=" ft-"]):active {
     transform: none !important;
-  }
-
-  /*
-    Org chart rows lie flat (2px ink, no resting shadow) so the tree, not a wall of boxes, carries the
-    page; a row stands up only under the pointer or keyboard focus.
-  */
-  :scope[data-look="comic"] [role="treeitem"] > div.shadow-card {
-    box-shadow: none;
-  }
-
-  :scope[data-look="comic"] [role="treeitem"]:hover > div.shadow-card,
-  :scope[data-look="comic"] [role="treeitem"]:focus-visible > div.shadow-card {
-    background: #ffffff;
-    box-shadow: 2px 2px 0 var(--comic-ink);
-  }
-
-  :scope[data-look="comic"] [role="treeitem"] > span.border-l-2 {
-    border-color: var(--comic-ink);
-  }
-
-  /*
-    The first twenty wall is a Silver Age roll-call page, not a grid of soft cards: square inked
-    panels, the employee number in an ink box with a white numeral, the name lettered in Bangers and
-    the start date in a yellow caption strip along the bottom edge. Alumni keep an unprinted dashed
-    outline. Matched by the seats' labels (interim: the People owner is asked for an ft-wallcard hook).
-  */
-  :scope[data-look="comic"] [aria-label^="Seat "] {
-    border-radius: 0;
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "]:has(> .ft-avatar) {
-    overflow: hidden;
-    border-width: var(--border-w-strong);
-    border-color: var(--comic-ink);
-    box-shadow: 3px 3px 0 var(--comic-ink);
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "].border-accent:has(> .ft-avatar) {
-    border-color: var(--accent);
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "].bg-transparent:has(> .ft-avatar) {
-    border-style: dashed;
-    box-shadow: none;
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "]:has(> .ft-avatar):hover {
-    background: var(--comic-yellow-soft);
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "]:has(> .ft-avatar) > span.font-mono {
-    align-self: flex-start;
-    margin-top: 10px;
-    padding: 2px 6px 0;
-    background: var(--comic-ink);
-    color: #ffffff;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 15px;
-    line-height: 1.1;
-    letter-spacing: 0.05em;
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "]:has(> .ft-avatar) > span.font-semibold {
-    margin-top: 5px;
-    color: var(--comic-ink);
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 18px;
-    line-height: 1.1;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "].bg-transparent:has(> .ft-avatar) > span.font-semibold {
-    color: var(--ink-3);
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "]:has(> .ft-avatar) > span.mt-auto {
-    margin: auto -14px -12px;
-    padding: 4px 14px 3px;
-    background: var(--comic-yellow);
-    border-top: 2px solid var(--comic-ink);
-    color: var(--comic-ink);
-    font-weight: 700;
-  }
-
-  :scope[data-look="comic"] a[aria-label^="Seat "].bg-transparent:has(> .ft-avatar) > span.mt-auto {
-    background: var(--surface-3);
-    border-top-style: dashed;
-    color: var(--ink-2);
   }
 
   /* Hand-built citation pills (compliance calendar "Course" and "Source"): square inked tags like .ft-cite. */

@@ -1296,7 +1296,15 @@ html[data-look="sleek"]::-webkit-scrollbar-corner {
     padding: 8px 0 4px;
   }
 
-  &:is(a).ft-stat:hover {
+  /* A stat or rule box you can click (Compliance overview and rule boxes) is framed: frames mean "you can
+     click this". The 2px rule stays on top. */
+  &:is(a, button).ft-stat {
+    border: 1px solid var(--sleek-rule);
+    border-top-width: 2px;
+    padding: 10px 12px 8px;
+  }
+
+  &:is(a, button).ft-stat:hover {
     background: var(--sleek-hover);
   }
 
@@ -3679,64 +3687,6 @@ html[data-look="sleek"]::-webkit-scrollbar-corner {
     background: transparent;
   }
 
-  /* First twenty wall: a timetable of seats. Each seat is a 2px rule over its number, set as a big figure
-     (the monogram steps aside); dashed for someone starting soon, gray for alumni, dashed gray for a
-     planned or open seat. */
-  &.ft-seat {
-    background: transparent;
-    border: 0;
-    border-top: 2px solid var(--sleek-rule);
-    border-radius: 0;
-    box-shadow: none;
-    padding: 10px 4px 12px;
-  }
-
-  &:is(a).ft-seat:hover {
-    background: var(--sleek-hover);
-  }
-
-  &.ft-seat--incoming {
-    border-top-style: dashed;
-  }
-
-  &.ft-seat--alumni {
-    border-top-color: var(--line-strong);
-  }
-
-  &:is(.ft-seat--planned, .ft-seat--open) {
-    border-top: 2px dashed var(--line-strong);
-  }
-
-  &.ft-avatar:is(.ft-seat *) {
-    display: none;
-  }
-
-  &.ft-seat__num {
-    margin-top: 0;
-    font-family: inherit;
-    font-size: 30px;
-    font-weight: 700;
-    font-stretch: var(--sleek-figure-stretch);
-    line-height: 1;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  &.ft-seat__num:is(.ft-seat--alumni *) {
-    color: var(--ink-3);
-  }
-
-  &.ft-seat__name {
-    margin-top: 6px;
-  }
-
-  &.ft-seat__pos {
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
-
   &.ft-orgnode {
     border-radius: 0;
   }
@@ -3758,43 +3708,6 @@ html[data-look="sleek"]::-webkit-scrollbar-corner {
   &.ft-cliff {
     border-radius: 0;
     box-shadow: none;
-  }
-
-  /* Org chart: an indented outline of plain rows. A row tints on hover, and the current row takes the
-     accent bar while the tree has focus. Planned seats keep a 1px dashed outline. */
-  &:is([role="tree"] [role="treeitem"] > div):is(.border-line, .bg-surface-2\/60) {
-    background: transparent;
-    border-color: transparent;
-    box-shadow: none;
-  }
-
-  &:is([role="tree"] [role="treeitem"] > div):is(.border-line, .bg-surface-2\/60):hover {
-    background: var(--sleek-hover);
-  }
-
-  &:is([role="tree"]:focus-within [role="treeitem"][aria-selected="true"] > div):not(.border-dashed) {
-    background: var(--accent-soft);
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
-
-  &:is([role="tree"] [role="treeitem"] > span).border-b-2.border-l-2 {
-    top: -0.375rem;
-    width: 1px;
-    height: calc(100% + 0.375rem);
-    border-width: 0 0 0 1px;
-    border-radius: 0;
-    border-color: var(--line-strong);
-    --sleek-guide-step: calc(-1 * min(22px, 4vw));
-  }
-
-  &:is([role="tree"] [role="treeitem"][aria-level="3"] > span).border-b-2.border-l-2 {
-    box-shadow: var(--sleek-guide-step) 0 0 var(--line-strong);
-  }
-
-  &:is([role="tree"] [role="treeitem"][aria-level="4"] > span).border-b-2.border-l-2 {
-    box-shadow:
-      var(--sleek-guide-step) 0 0 var(--line-strong),
-      calc(2 * var(--sleek-guide-step)) 0 0 var(--line-strong);
   }
 
   /* Option pool bar (comp equity): a part-to-whole ink ramp instead of three saturated chart hues. */
@@ -4119,11 +4032,6 @@ html[data-look="sleek"]::-webkit-scrollbar-corner {
     border-radius: 0;
   }
 
-  /* Org chart: a planned role is a dashed row with its words; the plus in a dashed circle goes. */
-  &:is(.ft-orgnode--planned > span[aria-hidden]):has(> svg[data-icon="plus"]) {
-    display: none;
-  }
-
   /* Pipeline list view: each stage opens like a board lane, a 2px rule over an uppercase label. */
   &:is(.ft-boardlist > * > h3) {
     padding-top: 8px;
@@ -4283,38 +4191,6 @@ html[data-look="sleek"]::-webkit-scrollbar-corner {
     font-stretch: 100%;
     font-size: 13px;
     font-weight: 400;
-    color: var(--ink-2);
-  }
-
-  /* First twenty wall: a planned or open seat shows its seat number as a figure, like a filled seat, in
-     the quiet ink (no plus sign in a dashed circle). */
-  &:is(.ft-seat--planned > span[aria-hidden]:not(.ft-seat__pos)) {
-    display: none;
-  }
-
-  &.ft-seat__pos {
-    position: static;
-    order: -1;
-    font-family: inherit;
-    font-size: 30px;
-    font-weight: 700;
-    font-stretch: var(--sleek-figure-stretch);
-    line-height: 1;
-    letter-spacing: -0.01em;
-    color: var(--ink-3);
-  }
-
-  &.ft-seat__pos::before {
-    content: "#";
-  }
-
-  &.ft-seat--open {
-    align-items: flex-start;
-    justify-content: flex-start;
-  }
-
-  &:is(.ft-seat--open > span:not(.ft-seat__pos)) {
-    margin-top: 6px;
     color: var(--ink-2);
   }
 

@@ -1,11 +1,15 @@
 // Pure helpers for the compliance feature: grouping and wording for rule cards, the threshold
 // ruler scale, the hire threshold preview, calendar actions, policy versions and records requests.
 // No React and no store here, so everything is unit tested (helpers.test.ts).
+import { NY_PAY_TRANSPARENCY } from '@/data/law'
 import {
   type CalendarItem,
   candidateRetainUntil,
   type ComplianceRule,
   cycleYearOn,
+  employeesOn,
+  type Jurisdiction,
+  JURISDICTION_LABELS,
   type NextThreshold,
   rawCount,
   RULE_BY_ID,
@@ -15,11 +19,12 @@ import {
   type RuleResult,
   type RuleState,
 } from '@/domain/compliance'
-import { payTransparencyThreshold, postingHeadcount } from '@/domain/hiring'
+import { payTransparencyThreshold, postingBlockRule, postingHeadcount } from '@/domain/hiring'
+import { i9RetainUntil } from '@/domain/compliance/retention'
 import { fullName, isEmployedOn } from '@/domain/people'
 import { isStatutoryTraining, type TrainingRow } from '@/domain/trainings'
 import type { Acknowledgment, DB, ID, Person, Policy, RecordsRequest, TrainingKind } from '@/domain/types'
-import { addDays, addMonths, daysBetween, fmtDate, fmtShort, fmtShort as fmtShortDate, type ISODate } from '@/lib/dates'
+import { addDays, daysBetween, fmtDate, fmtShort, fmtShort as fmtShortDate, type ISODate } from '@/lib/dates'
 import { listJoin, plural } from '@/lib/format'
 
 // ---------------------------------------------------------------------------------------------
@@ -106,14 +111,103 @@ export function ruleGroupOf(rule: ComplianceRule): RuleGroupKey {
 
 const STATE_ORDER: Record<RuleState, number> = { applies: 0, approaching: 1, not_yet: 2, done: 3, not_applicable: 4 }
 
-/** Results grouped by threshold and by event; inside a group, cards that need action come first. */
+/**
+ * Card order inside a group: cards that need action first, then hiring rules (the ones that apply to
+ * every hire, such as the I-9), then by state.
+ */
+function byAttention(a: RuleResult, b: RuleResult): number {
+  return (
+    Number(needsAction(b)) - Number(needsAction(a)) ||
+    Number(b.rule.category === 'hiring') - Number(a.rule.category === 'hiring') ||
+    STATE_ORDER[a.state] - STATE_ORDER[b.state]
+  )
+}
+
+/** Results grouped by threshold and by event; inside a group, cards that need action come first, then hiring. */
 export function groupResults(results: RuleResult[]): Array<{ key: RuleGroupKey; title: string; subtitle: string; results: RuleResult[] }> {
   return RULE_GROUPS.map((g) => ({
     ...g,
-    results: results
-      .filter((r) => ruleGroupOf(r.rule) === g.key)
-      .sort((a, b) => Number(needsAction(b)) - Number(needsAction(a)) || STATE_ORDER[a.state] - STATE_ORDER[b.state]),
+    results: results.filter((r) => ruleGroupOf(r.rule) === g.key).sort(byAttention),
   })).filter((g) => g.results.length > 0)
+}
+
+export const JURISDICTION_ORDER: Jurisdiction[] = ['federal', 'california', 'san_jose', 'other_state']
+
+/** Employees outside California on the date, by home state: [{ state: 'CO', people: [...] }], sorted by state. */
+export function statesOutsideCalifornia(db: DB, date: ISODate): Array<{ state: string; people: Person[] }> {
+  const by = new Map<string, Person[]>()
+  for (const p of employeesOn(db, date)) {
+    const st = (p.homeState || db.company.hq.state || '').toUpperCase()
+    if (!st || st === 'CA') continue
+    by.set(st, [...(by.get(st) ?? []), p])
+  }
+  return [...by.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([state, people]) => ({ state, people }))
+}
+
+/** Who a jurisdiction's rules cover today, in one line. */
+export function jurisdictionCoverage(db: DB, j: Jurisdiction, date: ISODate): string {
+  const emps = employeesOn(db, date)
+  switch (j) {
+    case 'federal':
+      return `Every employee in every state: ${plural(emps.length, 'person', 'people')} today.`
+    case 'california': {
+      const ca = emps.filter((p) => (p.homeState || db.company.hq.state) === 'CA').length
+      const hq = db.company.hq.state === 'CA'
+      if (!ca && !hq) return 'Nobody works in California today.'
+      return `${plural(ca, 'person', 'people')} with a California home state${hq ? ', plus the HQ' : ''}.`
+    }
+    case 'san_jose':
+      return 'Workplaces and people in San Jose.'
+    case 'other_state': {
+      const st = statesOutsideCalifornia(db, date)
+      if (!st.length) return 'Everyone works in California today.'
+      const n = st.reduce((s, x) => s + x.people.length, 0)
+      return `${plural(n, 'person', 'people')} outside California: ${listJoin(st.map((x) => `${x.state} (${x.people.length})`))}.`
+    }
+  }
+}
+
+/** Results grouped by jurisdiction (Federal, California, San Jose, Other state), with the same card order. */
+export function groupResultsByJurisdiction(
+  results: RuleResult[],
+  db: DB,
+  date: ISODate,
+): Array<{ key: Jurisdiction; title: string; subtitle: string; results: RuleResult[] }> {
+  return JURISDICTION_ORDER.map((j) => ({
+    key: j,
+    title: JURISDICTION_LABELS[j],
+    subtitle: jurisdictionCoverage(db, j, date),
+    results: results.filter((r) => r.rule.jurisdiction === j).sort(byAttention),
+  })).filter((g) => g.results.length > 0)
+}
+
+/**
+ * A few words for a rule box (the full statusLine shows in the rule's side panel): '2 of 3 done',
+ * 'Due Oct 29', 'Overdue for 1 person', 'At 15 employees', 'When it first happens'.
+ */
+export function shortStatus(r: RuleResult): string {
+  const total = r.rule.actions.length
+  const done = r.rule.actions.filter((a) => r.actionsDone[a.id]).length
+  const t = r.rule.trigger
+  switch (r.state) {
+    case 'applies':
+      if (r.followUps?.length) return `Overdue for ${plural(followUpPeople(r), 'person', 'people')}`
+      if (r.dueOn && r.openActions.length) return `Due ${fmtShort(r.dueOn)}`
+      return total ? `${done} of ${total} done` : 'Applies now'
+    case 'approaching': {
+      const d = r.projectedOn ?? r.projectedIfOffersAccepted
+      return d ? `Likely from ${fmtShort(d)}` : 'Close to applying'
+    }
+    case 'done':
+      return total ? `All ${total} done` : 'Done'
+    case 'not_applicable':
+      return 'Marked not applicable'
+    case 'not_yet':
+      if (t.kind === 'headcount') return `At ${t.n} employees`
+      if (t.kind === 'site') return `At ${t.n} on site`
+      if (t.kind === 'event') return 'When it first happens'
+      return 'Not yet'
+  }
 }
 
 /** One short line under a collapsed card title. */
@@ -247,8 +341,13 @@ export function openJobsWithoutRange(db: DB): number {
 }
 
 export type PostingBlock = {
-  /** True when Mark posted refuses a job without a pay range (the same count the posting sheet checks). */
+  /**
+   * True when Mark posted refuses a job without a pay range: the posting count has reached 15 (the same
+   * count the posting sheet checks), or a draft or on-hold job is blocked already (a New York job from 4).
+   */
   on: boolean
+  /** True when the block is on only for New York jobs (Labor Law 194-b): the count is still under 15. */
+  newYorkOnly: boolean
   total: number
   /** People starting soon plus accepted offers not yet hired. */
   incoming: number
@@ -260,21 +359,33 @@ export type PostingBlock = {
 /**
  * The pay-range posting block as Mark posted enforces it (postingHeadcount): it counts people starting
  * soon and accepted offers, so it can be on while the legal rule (people on payroll) is still approaching.
+ * A job in New York is blocked from 4 (Labor Law 194-b, postingBlockRule), so with a New York location
+ * the block can be on for that job well before 15.
  */
 export function postingBlock(db: DB, date: ISODate): PostingBlock {
   const hc = postingHeadcount(db, date)
   const n = payTransparencyThreshold()
+  const ny = NY_PAY_TRANSPARENCY.employeeThreshold
   const incoming = hc.incoming + hc.acceptedOffers
   const parts = [plural(hc.employed, 'employee'), ...(hc.incoming ? [`${plural(hc.incoming, 'person', 'people')} starting soon`] : []), ...(hc.acceptedOffers ? [plural(hc.acceptedOffers, 'accepted offer')] : [])]
-  const on = hc.total >= n
+  const hasNewYork = db.locations.some((l) => l.state.trim().toUpperCase() === 'NY')
+  const atCalifornia = hc.total >= n
+  // Jobs that could be marked posted next (draft or on hold) and would be refused today.
+  const blockedJob = db.jobs.some((j) => (j.status === 'draft' || j.status === 'on_hold') && postingBlockRule(db, j.id, date) != null)
+  const on = atCalifornia || blockedJob
+  const newYorkOnly = on && !atCalifornia
+  const nyNote = hasNewYork ? ` A job in New York is blocked from ${ny} (Labor Law 194-b).` : ''
   return {
     on,
+    newYorkOnly,
     total: hc.total,
     incoming,
-    howCounted: `The posting block counts ${listJoin(parts)}: ${hc.total} in total. At ${n}, a job cannot be marked posted without a pay range.`,
-    line: on
-      ? `Job posts already need a pay range: counting people starting soon and accepted offers, you have ${hc.total}, and the posting block starts at ${n}.`
-      : null,
+    howCounted: `The posting block counts ${listJoin(parts)}: ${hc.total} in total. At ${n}, a job cannot be marked posted without a pay range.${nyNote}`,
+    line: atCalifornia
+      ? `Job posts already need a pay range: counting people starting soon and accepted offers, you have ${hc.total}, and the posting block starts at ${n}${hasNewYork ? ` (${ny} for a job in New York)` : ''}.`
+      : newYorkOnly
+        ? `New York job posts already need a pay range: counting people starting soon and accepted offers, you have ${hc.total}, and a job in New York is blocked from ${ny} (Labor Law 194-b).`
+        : null,
   }
 }
 
@@ -709,7 +820,7 @@ export const REVERIFY_SOON_DAYS = 90
 
 export type I9StepState = 'done' | 'due' | 'overdue' | 'not_applicable' | 'unknown'
 export type I9Step = { state: I9StepState; on?: ISODate }
-export type I9RowState = 'overdue' | 'reverify_soon' | 'due' | 'done'
+export type I9RowState = 'overdue' | 'reverify_soon' | 'due' | 'not_tracked' | 'done'
 
 export type I9Row = {
   person: Person
@@ -717,8 +828,8 @@ export type I9Row = {
   section2: I9Step
   reverifyOn?: ISODate
   reverify: 'none' | 'overdue' | 'soon' | 'later'
-  /** Keep the form at least until this date (3 years from hire; the date can move later after an exit). */
-  keepAtLeastUntil: ISODate
+  /** Keep the form at least until this date: the later of hire + 3 years or last day + 1 year. null while still employed. */
+  keepAtLeastUntil: ISODate | null
   state: I9RowState
 }
 
@@ -731,32 +842,36 @@ function i9Step(db: DB, personId: ID, which: 'section1' | 'section2', date: ISOD
     .filter((c) => c.personId === personId && c.kind === 'onboarding')
     .flatMap((c) => c.tasks)
     .find((x) => x.templateTaskId === I9_TASK[which])
-  if (doc || task?.status === 'done') return { state: 'done', on: doc?.date ?? task?.doneOn }
-  if (!task) return { state: 'unknown' }
+  if (!task) return doc ? { state: 'done', on: doc.date } : { state: 'unknown' }
+  if (task.status === 'done') return { state: 'done', on: task.doneOn ?? doc?.date }
   if (task.status === 'not_applicable') return { state: 'not_applicable' }
   return { state: task.dueOn < date ? 'overdue' : 'due', on: task.dueOn }
 }
 
-const I9_ROW_ORDER: Record<I9RowState, number> = { overdue: 0, reverify_soon: 1, due: 2, done: 3 }
+const I9_ROW_ORDER: Record<I9RowState, number> = { overdue: 0, reverify_soon: 1, due: 2, not_tracked: 3, done: 4 }
 
 /**
- * One row per current or pre-start employee: section 1 and 2 status from the onboarding tasks and
- * document records, the reverification date, and the earliest keep-until date. Overdue rows first.
+ * One row per current or incoming employee, plus anyone who left with section 1 or 2 still open (that
+ * obligation survives the exit), never someone who never started: section 1 and 2 status from the
+ * onboarding tasks (or the document records when there is no task), the reverification date, and the
+ * keep-until date. Overdue rows first.
  */
 export function i9Rows(db: DB, date: ISODate): I9Row[] {
   return db.people
-    .filter((p) => isEmployedOn(p, date) || p.startDate > date)
+    .filter((p) => !(p.endDate && p.endDate < p.startDate))
     .map((p): I9Row => {
       const section1 = i9Step(db, p.id, 'section1', date)
       const section2 = i9Step(db, p.id, 'section2', date)
       const reverifyOn = p.i9ReverifyOn
-      const reverify = !reverifyOn
-        ? 'none'
-        : reverifyOn < date
-          ? 'overdue'
-          : daysBetween(date, reverifyOn) <= REVERIFY_SOON_DAYS
-            ? 'soon'
-            : 'later'
+      // Counts only while they still work here on that date: the same test as the compliance calendar's I-9 items.
+      const reverify =
+        !reverifyOn || !(isEmployedOn(p, reverifyOn) || p.startDate > reverifyOn)
+          ? 'none'
+          : reverifyOn < date
+            ? 'overdue'
+            : daysBetween(date, reverifyOn) <= REVERIFY_SOON_DAYS
+              ? 'soon'
+              : 'later'
       const steps = [section1.state, section2.state]
       const state: I9RowState =
         steps.includes('overdue') || reverify === 'overdue'
@@ -765,9 +880,13 @@ export function i9Rows(db: DB, date: ISODate): I9Row[] {
             ? 'reverify_soon'
             : steps.includes('due')
               ? 'due'
-              : 'done'
-      return { person: p, section1, section2, reverifyOn, reverify, keepAtLeastUntil: addMonths(p.startDate, 36), state }
+              : steps.includes('unknown')
+                ? 'not_tracked'
+                : 'done'
+      return { person: p, section1, section2, reverifyOn, reverify, keepAtLeastUntil: i9RetainUntil(p.startDate, p.endDate), state }
     })
+    // Someone who left stays listed while section 1 or 2 is still open: that obligation survives the exit.
+    .filter((r) => isEmployedOn(r.person, date) || r.person.startDate > date || [r.section1, r.section2].some((s) => s.state === 'overdue' || s.state === 'due'))
     .sort((a, b) => I9_ROW_ORDER[a.state] - I9_ROW_ORDER[b.state] || a.person.startDate.localeCompare(b.person.startDate))
 }
 

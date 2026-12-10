@@ -69,10 +69,10 @@ describe('first hire kit', () => {
     expect(db.complianceStatus['kit-templates']).toBeUndefined()
   })
 
-  it('points the option pool and 409A item at Compensation > Equity, done once both are on file', () => {
+  it('points the option pool and 409A item at Compensation > Components > Equity, done once both are on file', () => {
     const db = solo()
     const kit = () => firstHireKit(db, FRI).find((i) => i.key === 'kit-409a')!
-    expect(kit()).toMatchObject({ done: false, go: { label: 'Open Compensation > Equity', href: '#comp.equity' } })
+    expect(kit()).toMatchObject({ done: false, go: { label: 'Open Compensation > Components > Equity', href: '#comp.equity' } })
     expect(kit().link.label).toBe('Corporations Code 25102(o)')
     db.equity.valuations = [{ id: 'v-1', effectiveOn: '2026-10-01', fmvPerShare: 0.1, provider: 'Carta', expiresOn: '2027-10-01' }]
     // The Start fresh cap table is still placeholder numbers: the pool is not set up yet.
