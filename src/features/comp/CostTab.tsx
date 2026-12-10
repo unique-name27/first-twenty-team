@@ -450,7 +450,7 @@ const USE_TEXT: Record<PayrollActualRow['use'], string> = {
 }
 
 /**
- * The totals entered from the provider (Comp and plan > Pay runs) against the run-rate's estimate for one pay period
+ * The totals entered from the provider (Compensation > Pay runs) against the run-rate's estimate for one pay period
  * (wages and employer taxes, as runway's burn assumes), and how each one counts: paydays after the cash-as-of date
  * are spent from cash now, earlier ones are already in the cash figure, so they only show how close the estimate is.
  */

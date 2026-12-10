@@ -1,4 +1,4 @@
-// Pure helpers for the Comp and plan feature (tested in helpers.test.ts). Domain rules live in
+// Pure helpers for the Compensation feature (tested in helpers.test.ts). Domain rules live in
 // src/domain (pay, equity, plan, lifecycle); this file only shapes their results for the UI:
 // effective-date chips, cliff wording, combined vesting points, the comp CSV, the benefits summary and the board print.
 import { cliffDate, holderName, poolSummary, upcomingCliffs, vestingPoints } from '@/domain/equity'
@@ -559,7 +559,7 @@ export type BenefitsSummary = {
 }
 
 /**
- * Comp and plan > Benefits: the group health plan as Settings records it, and today's benefits cost. The people come
+ * Compensation > Benefits: the group health plan as Settings records it, and today's benefits cost. The people come
  * from the run-rate's own lines, so the count and the total always match Cost and runway.
  */
 export function benefitsSummary(db: DB, date: ISODate): BenefitsSummary {

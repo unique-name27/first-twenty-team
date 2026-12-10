@@ -477,7 +477,7 @@ export function PersonEquityPanel({ personId }: { personId: ID }) {
             </>
           )}
         </div>
-        {/* The same caveat the offer and Comp and plan > Equity give while the cap table is Start fresh's example. */}
+        {/* The same caveat the offer and Compensation > Equity give while the cap table is Start fresh's example. */}
         {capTableIsPlaceholder(db) && <p className="-mt-2 text-[13px] text-ink-3">The percent of fully diluted is an estimate from the placeholder cap table.</p>}
 
         {leaving && exit && (

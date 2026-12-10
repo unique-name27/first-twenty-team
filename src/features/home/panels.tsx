@@ -54,7 +54,7 @@ export function GrowthPanel({ solo }: { solo?: boolean }) {
         <p className="mt-2 text-[13.5px] text-ink-3">
           It's just you for now. Add plan lines in{' '}
           <a href={links.comp('plan')} className="-my-2.5 inline-flex min-h-10 items-center font-semibold text-accent underline underline-offset-2">
-            Comp and plan
+            Compensation
           </a>{' '}
           to see the dotted plan line.
         </p>

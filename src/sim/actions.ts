@@ -218,7 +218,7 @@ const saveLevel = action({
   },
 })
 
-/** Comp and plan > Bands, Save band (BandsTab.tsx). Percentages are fractions here (0.002 = 0.2%). */
+/** Compensation > Bands, Save band (BandsTab.tsx). Percentages are fractions here (0.002 = 0.2%). */
 const saveBand = action({
   name: 'saveBand',
   args: z.strictObject({
@@ -266,7 +266,7 @@ const saveBand = action({
   },
 })
 
-/** Comp and plan, Change job or pay (ChangeJobSheet.tsx). */
+/** Compensation, Change job or pay (ChangeJobSheet.tsx). */
 const changeJob = action({
   name: 'changeJobOrPay',
   args: z.strictObject({
@@ -293,7 +293,7 @@ const changeJob = action({
   },
 })
 
-/** Comp and plan > Plan, Add a line (PlanTab.tsx): a role the company means to hire, and when. */
+/** Compensation > Plan, Add a line (PlanTab.tsx): a role the company means to hire, and when. */
 const planLine = action({
   name: 'addPlanLine',
   args: z.strictObject({
@@ -334,7 +334,7 @@ const planLine = action({
  * Hiring, New job (NewJobSheet.tsx): the role template prefills the job (jobFromTemplate), the person
  * changes what the sheet lets them change, and Create saves a draft with the hiring manager on the panel
  * and running each interview step until interviewers are picked in Edit. The sheet has no FLSA field: the
- * job takes its band's FLSA default (Comp and plan > Bands), as jobFromTemplate sets it.
+ * job takes its band's FLSA default (Compensation > Bands), as jobFromTemplate sets it.
  */
 const newJob = action({
   name: 'createJob',
@@ -639,7 +639,7 @@ const designation = action({
   },
 })
 
-/** Comp and plan > Pay runs, Mark submitted. */
+/** Compensation > Pay runs, Mark submitted. */
 const payRun = action({
   name: 'markPayRunSubmitted',
   args: z.strictObject({ start: date, end: date, payday: date }),
@@ -696,7 +696,7 @@ const offboard = action({
 })
 
 /**
- * Comp and plan > Plan, Open job (PlanTab.tsx), or a planned row on Hiring (HiringPage.tsx): a draft job from
+ * Compensation > Plan, Open job (PlanTab.tsx), or a planned row on Hiring (HiringPage.tsx): a draft job from
  * the plan line, its interviewers left for Edit details.
  */
 const jobFromPlan = action({

@@ -114,7 +114,7 @@ export function blankDB(input: BlankInput): DB {
       },
     ],
     comp: [],
-    // Placeholder cap table numbers (capTableConfirmedOn stays unset): Comp and plan > Equity asks the
+    // Placeholder cap table numbers (capTableConfirmedOn stays unset): Compensation > Equity asks the
     // founder to check them against the cap table tool, and offer letters leave out the % until then.
     equity: {
       authorizedShares: 12_000_000,

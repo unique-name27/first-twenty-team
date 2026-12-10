@@ -1,5 +1,5 @@
 // Settings > Departments, locations and levels. Locations carry the SB 553 inputs (open to the public,
-// typical peak on site). Pay bands live in Comp and plan, which is their one home.
+// typical peak on site). Pay bands live in Compensation, which is their one home.
 import { useMemo, useState } from 'react'
 import { links } from '@/app/router'
 import { getRule, NOT_LEGAL_ADVICE, SITE_THRESHOLD, siteCounts } from '@/domain/compliance'
@@ -443,7 +443,7 @@ function LevelsPanel() {
       subtitle={
         <>
           The ladder offers and bands use. Band amounts live in{' '}
-          <TextLink href={links.comp('bands')}>Comp and plan, Components, Base salary</TextLink>.
+          <TextLink href={links.comp('bands')}>Compensation, Components, Base salary</TextLink>.
         </>
       }
       icon="layers"
