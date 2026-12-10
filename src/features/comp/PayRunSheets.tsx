@@ -1,4 +1,4 @@
-// Dialogs for Comp and plan > Pay runs: the provider's totals for a pay period (actuals for Cost and runway), the
+// Dialogs for Compensation > Pay runs: the provider's totals for a pay period (actuals for Cost and runway), the
 // ADP RUN import settings, and payroll IDs. Each save is one undoable change; amounts never go in toasts or activity.
 import { useState } from 'react'
 import { clearPayRunTotals, type PayPeriod, type PayRunRow, periodLabel, providerPhrase, setPayRunTotals, totalsProblem } from '@/domain/payrun'

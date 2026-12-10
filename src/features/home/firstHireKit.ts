@@ -19,7 +19,7 @@ export type KitItem = {
   why: string
   /** Official source or where to do it. */
   link: { label: string; url: string }
-  /** Where in the app the item gets done ('Open Comp and plan > Equity'). */
+  /** Where in the app the item gets done ('Open Compensation > Equity'). */
   go?: { label: string; href: string }
   done: boolean
   doneOn?: ISODate
@@ -127,7 +127,7 @@ const KIT: KitDef[] = [
     why: 'The board approves the pool, and a 409A valuation sets the strike price before the first grant. The California 25102(o) notice is due within 30 days of the first grant.',
     // Start fresh fills in placeholder cap table numbers: the item is done once they are confirmed and a 409A is recorded.
     link: { label: 'Corporations Code 25102(o)', url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=25102.&lawCode=CORP' },
-    go: { label: 'Open Comp and plan > Equity', href: links.comp('equity') },
+    go: { label: 'Open Compensation > Equity', href: links.comp('equity') },
     onFile: (db) => (db.equity.valuations.length && db.equity.capTableConfirmedOn ? '409A and cap table on file' : undefined),
   },
 ]

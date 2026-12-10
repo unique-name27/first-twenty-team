@@ -161,7 +161,7 @@ and a large share of hires; one agency hire (Caleb, 20% fee).
 ## Seeded situations (what the demo should show on day one)
 
 - Lucas starts Monday Oct 19; his pre-start tasks (accounts, laptop) are due; his start crosses 15.
-- Pay run prep (Comp and plan > Pay runs): the payrolls from Jul 1 to Sep 30 are marked submitted on their cutoff days,
+- Pay run prep (Compensation > Pay runs): the payrolls from Jul 1 to Sep 30 are marked submitted on their cutoff days,
   with the PEO's totals for September (before the Oct 1 cash date, so runway is unchanged). The Oct 1-15 payroll is
   due in the PEO by Tue Oct 13 (payday Thu Oct 15; Elena's vacation in it). Oct 16-31 (payday Fri Oct 30, Sat Oct 31
   moved back) has Lucas's prorated first check (10 of 11 weekdays) with his sign-on bonus, Nikhil's raise on Oct 21

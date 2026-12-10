@@ -1,4 +1,4 @@
-// Comp and plan > Pay runs: which period opens, status words, estimate and time off wording, what changed, the
+// Compensation > Pay runs: which period opens, status words, estimate and time off wording, what changed, the
 // check list, who submitted, and the regular paydays notice (Labor Code 207).
 import { describe, expect, it } from 'vitest'
 import { blankDB } from '@/data/blank'

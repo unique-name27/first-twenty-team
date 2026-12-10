@@ -1772,7 +1772,7 @@ const UNLOCK_COPY: Record<UnlockEvent['area'], { title: string; detail: string; 
   },
   equity: {
     title: 'New: equity tracking is on',
-    detail: 'Why now: you recorded your first grant. Comp and plan now tracks the 409A, the board consent queue and the 25102(o) notice due within 30 days of the first grant.',
+    detail: 'Why now: you recorded your first grant. Compensation now tracks the 409A, the board consent queue and the 25102(o) notice due within 30 days of the first grant.',
     href: links.comp('equity'),
     label: 'Open equity',
   },

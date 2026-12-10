@@ -320,7 +320,7 @@ the domain function a screen calls, with what that screen passes, applied the wa
 a change. The whole company is built in one run (`src/lib/runContext.ts`), so ids and timestamps come out the
 same every time.
 
-- The founder sets up the org (departments, offices, levels and bands, as Settings and Comp and plan do) and
+- The founder sets up the org (departments, offices, levels and bands, as Settings and Compensation do) and
   their own pay.
 - Every later employee arrives through the hiring pipeline: a headcount plan line, a job from it, candidates
   added with Quick add, interviews at the times the schedule sheet proposes, scorecards, an offer (Admin
@@ -646,7 +646,7 @@ actions and a run file with the company left out. *Download
 company* saves the simulated workspace as a backup that Settings, Data, Import reads.
 
 **Open in the app.** Shows the simulated company in the app on its simulated date: Home, People, Hiring,
-Comp and plan all show it, with a banner saying it is simulated. Nothing is saved or synced meanwhile, even
+Compensation all show it, with a banner saying it is simulated. Nothing is saved or synced meanwhile, even
 when this browser syncs with a server: the panel waits for a sync already running, then sets the clock to
 the simulated date (on a pretend date the sync engine sends and queues nothing, `docs/SYNC.md`), holds the
 store's saving, and only then swaps the company in. It refuses while a sign-in or server step in Settings is

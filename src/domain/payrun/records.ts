@@ -1,5 +1,5 @@
 // Pay run records (company.payRuns): 'Mark submitted to <provider>' per pay period, and the totals entered from the
-// provider's payroll register afterwards (actuals for Comp and plan > Cost and runway). Immer mutation helpers; call
+// provider's payroll register afterwards (actuals for Compensation > Cost and runway). Immer mutation helpers; call
 // them inside useDB.getState().mutate so each one can be undone. Activity text never carries an amount.
 //
 // The first period marked submitted fills company.firstPayrollOn with its payday when it is empty, but only when it

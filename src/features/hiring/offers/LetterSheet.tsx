@@ -165,10 +165,10 @@ export function LetterSheet({ offerId, open, onClose }: { offerId: ID; open: boo
             The cap table still has the placeholder numbers Start fresh filled in, so the letter leaves out the percent of fully diluted shares.
             {canSeeSection(viewer, 'comp') ? (
               <a href={links.comp('equity')} className="ft-link mt-0.5 flex min-h-10 items-center font-semibold text-accent underline">
-                Check the cap table in Comp and plan &gt; Equity
+                Check the cap table in Compensation &gt; Equity
               </a>
             ) : (
-              ' Admin can confirm the cap table in Comp and plan.'
+              ' Admin can confirm the cap table in Compensation.'
             )}
           </Callout>
         )}

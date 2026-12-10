@@ -593,7 +593,7 @@ function BuilderForm({
                   .
                 </p>
               ) : (
-                <p className="text-[13px] text-ink-3">No band for this level yet. Set one in Comp and plan.</p>
+                <p className="text-[13px] text-ink-3">No band for this level yet. Set one in Compensation.</p>
               )}
             </div>
           )}
@@ -715,7 +715,7 @@ function BuilderForm({
             {capTableIsPlaceholder(db) && canSeeSection(viewer, 'comp') && (
               <p className="-mb-1 flex flex-wrap items-center gap-x-1.5">
                 <a href={links.comp('equity')} className="ft-link inline-flex min-h-10 items-center font-semibold text-accent underline">
-                  Check the cap table in Comp and plan &gt; Equity
+                  Check the cap table in Compensation &gt; Equity
                 </a>
                 <span className="text-[12.5px] text-ink-3">(your changes here are kept)</span>
               </p>
@@ -735,7 +735,7 @@ function BuilderForm({
             {equity.strikeEstimate == null && canSeeSection(viewer, 'comp') && (
               <p className="-mb-2 flex flex-wrap items-center gap-x-1.5">
                 <a href={links.comp('equity')} className="ft-link inline-flex min-h-10 items-center font-semibold text-accent underline">
-                  Record a 409A in Comp and plan &gt; Equity
+                  Record a 409A in Compensation &gt; Equity
                 </a>
                 <span className="text-[12.5px] text-ink-3">(your changes here are kept)</span>
               </p>

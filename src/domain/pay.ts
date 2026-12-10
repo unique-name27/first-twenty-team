@@ -658,7 +658,7 @@ export function runRate(db: DB, date: ISODate, opts: { include: RunRateInclude }
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Payroll totals entered from the provider (Comp and plan > Pay runs) for paydays in a window, against what the
+ * Payroll totals entered from the provider (Compensation > Pay runs) for paydays in a window, against what the
  * run-rate estimates for the same pay periods: wages at target plus employer taxes, over the periods in a year.
  */
 export type PayrollActuals = {
@@ -710,7 +710,7 @@ export type PayrollActualRow = {
 
 /**
  * Every pay run with provider totals, newest payday first, against the run-rate per pay period, and how each one
- * counts in runway (Comp and plan > Cost and runway shows it as an actual vs estimate history).
+ * counts in runway (Compensation > Cost and runway shows it as an actual vs estimate history).
  */
 export function payrollActualsHistory(db: Pick<DB, 'company'>, date: ISODate, rr: Pick<RunRate, 'lines'>): PayrollActualRow[] {
   const c = db.company

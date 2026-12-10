@@ -1190,7 +1190,7 @@ function payScheduleText(db: Pick<DB, 'company'>): string {
 
 /**
  * The regular payday in words: the Settings value, or the pay calendar's own words (paydayWords, the same paydays
- * Comp and plan > Pay runs counts), so the wage notice cannot drift from the calendar.
+ * Compensation > Pay runs counts), so the wage notice cannot drift from the calendar.
  */
 export function regularPaydayText(db: Pick<DB, 'company'>): string {
   if (db.company.regularPayday?.trim()) return db.company.regularPayday.trim()
