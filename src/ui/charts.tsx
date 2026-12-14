@@ -599,13 +599,21 @@ export type ColumnSeries = {
 }
 
 /**
- * How often a column chart labels its categories: every one when the longest label fits its slot, else
- * every 2nd, 3rd and so on, so labels never collide. About 7px a character at the chart's 11.5-12px text
- * ("Q4 2026" needs about 57px with the gap between labels).
+ * How often a column chart labels its categories: every one when each pair of neighboring labels fits,
+ * else every 2nd, 3rd and so on, so labels never collide. Labels are centered on their slots, so a pair
+ * needs half of each label plus a gap: about 7px a character at the chart's 11.5-12px text ("Q3 2026"
+ * next to "Q4 2026" needs about 57px; "Jun 2026" next to "Jul" about 47px).
  */
 export function labelEvery(labels: string[], slot: number): number {
-  const longest = Math.max(1, ...labels.map((l) => l.length))
-  return Math.max(1, Math.ceil((longest * 7 + 8) / Math.max(1, slot)))
+  const room = Math.max(1, slot)
+  const fits = (k: number) => {
+    for (let i = 0; i + k < labels.length; i += k) {
+      if (((labels[i].length + labels[i + k].length) / 2) * 7 + 8 > k * room) return false
+    }
+    return true
+  }
+  for (let k = 1; k < labels.length; k++) if (fits(k)) return k
+  return Math.max(1, labels.length)
 }
 
 /**
