@@ -95,6 +95,10 @@ describe('column chart labels', () => {
   it('labels every category when the longest label fits its slot', () => {
     expect(labelEvery(['Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026'], 75)).toBe(1)
     expect(labelEvery(['Jul', 'Aug', 'Sep'], 40)).toBe(1)
+    // The absence chart: only the first month carries its year, so all six fit a 54px slot.
+    expect(labelEvery(['Jun 2026', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], 53.7)).toBe(1)
+    expect(labelEvery(['Q4 2026'], 10)).toBe(1)
+    expect(labelEvery([], 10)).toBe(1)
   })
 
   it('skips labels before they collide: 8 quarters on a phone or a 1024-1180px laptop', () => {
