@@ -4,7 +4,7 @@
 // MIN_RATE_N people (ARCHITECTURE.md, Design rules: "show a rate only when n >= 5").
 import { headcountOn, isEmployedOn } from '@/domain/people'
 import { workdayList } from '@/domain/timeoff'
-import type { DB, SeparationType, TimeOffKind } from '@/domain/types'
+import type { DB, Person, SeparationType, TimeOffKind } from '@/domain/types'
 import { addDays, addMonths, daysBetween, type ISODate } from '@/lib/dates'
 
 /** The smallest group a rate is shown for. */
@@ -24,9 +24,17 @@ export function exitKind(type: SeparationType | undefined): ExitKind {
   return type === 'resigned_notice' || type === 'resigned_no_notice' ? 'voluntary' : 'involuntary'
 }
 
-/** Employees whose last day falls from `from` to `to`, inclusive. */
+/**
+ * True for a hire offboarded before their start date: they never worked a day, so they are not an exit
+ * (the same rule as lifecycle.ts closeForExit, the compliance engine and the inbox).
+ */
+export function neverStarted(p: Pick<Person, 'startDate' | 'endDate'>): boolean {
+  return !!p.endDate && p.endDate < p.startDate
+}
+
+/** Employees whose last day falls from `from` to `to`, inclusive. Hires who never started are left out. */
 export function exitsBetween(db: DB, from: ISODate, to: ISODate) {
-  return db.people.filter((p) => p.endDate && p.endDate >= from && p.endDate <= to)
+  return db.people.filter((p) => p.endDate && !neverStarted(p) && p.endDate >= from && p.endDate <= to)
 }
 
 /** Mean daily headcount from `from` to `to`, inclusive. */
@@ -48,7 +56,10 @@ export type RateFigure = {
 }
 
 function rate(count: number, base: number): RateFigure {
-  return { count, base: r1(base), pct: base >= MIN_RATE_N ? Math.round((count / base) * 100) : null }
+  // Under the cutoff the shown base stays under it too (4.96 shows as 4.9, never 5), so the card never says
+  // "average headcount 5" next to "a rate shows once the group is at least 5 people".
+  const shown = base >= MIN_RATE_N ? r1(base) : Math.min(r1(base), MIN_RATE_N - 0.1)
+  return { count, base: shown, pct: base >= MIN_RATE_N ? Math.round((count / base) * 100) : null }
 }
 
 /** Exits in the 12 months up to `date`, over the average headcount of those months. */

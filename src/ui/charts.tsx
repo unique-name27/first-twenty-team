@@ -599,6 +599,16 @@ export type ColumnSeries = {
 }
 
 /**
+ * How often a column chart labels its categories: every one when the longest label fits its slot, else
+ * every 2nd, 3rd and so on, so labels never collide. About 7px a character at the chart's 11.5-12px text
+ * ("Q4 2026" needs about 57px with the gap between labels).
+ */
+export function labelEvery(labels: string[], slot: number): number {
+  const longest = Math.max(1, ...labels.map((l) => l.length))
+  return Math.max(1, Math.ceil((longest * 7 + 8) / Math.max(1, slot)))
+}
+
+/**
  * Vertical bars per category (months, quarters), grouped when there are 2+ series. Values sit above
  * each bar that has one, each bar has its own tooltip, 2+ series get a legend, and every number is also
  * in the "Show the numbers" table, so color is never the only channel.
@@ -632,8 +642,7 @@ export function ColumnChart({
   const groupW = barW * series.length + gap * (series.length - 1)
   const colorOf = (s: ColumnSeries, i: number) => s.color ?? (series.length === 1 ? 'var(--accent)' : `var(--cat-${(i % 6) + 1})`)
   const yTicks = niceTicks(maxVal)
-  // On a narrow chart, label every other category so the labels never collide.
-  const every = slot < 34 ? 2 : 1
+  const every = labelEvery(categories.map((c) => c.label), slot)
 
   return (
     <div ref={wrapRef} className="ft-chart ft-chart--columns relative w-full select-none">

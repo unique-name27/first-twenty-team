@@ -1,7 +1,7 @@
 // Pure helpers behind the UI kit: chart ticks, weekend-aware date chips, typed dates and the undo history ids.
 import { describe, expect, it } from 'vitest'
 import { useDB } from '@/store/db'
-import { monthTickLabels, niceTicks } from './charts'
+import { labelEvery, monthTickLabels, niceTicks } from './charts'
 import { defaultDateChips, pickedDateProblem } from './Chips'
 import { rangeError } from './Field'
 
@@ -88,5 +88,18 @@ describe('undo history (cq-1)', () => {
     expect(useDB.getState().db.company.name).toBe('One')
     expect(useDB.getState().undoEntry(second.id)).toBe('gone')
     expect(useDB.getState().undoEntry(first.id)).toBe('undone')
+  })
+})
+
+describe('column chart labels', () => {
+  it('labels every category when the longest label fits its slot', () => {
+    expect(labelEvery(['Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026'], 75)).toBe(1)
+    expect(labelEvery(['Jul', 'Aug', 'Sep'], 40)).toBe(1)
+  })
+
+  it('skips labels before they collide: 8 quarters on a phone or a 1024-1180px laptop', () => {
+    const quarters = ['Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026']
+    for (const slot of [35.8, 37.6, 39.5, 44.5]) expect(labelEvery(quarters, slot)).toBe(2)
+    expect(labelEvery(quarters, 20)).toBe(3)
   })
 })
