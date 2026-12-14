@@ -1,8 +1,8 @@
 // People > Engagement (Admin view). Today it counts one thing the app already records: whether the 30- and
 // 90-day check-ins from the onboarding checklist happened on time. It never rates or scores a person.
-// Pulse survey results are not built: docs/SPEC.md lists engagement surveys and performance reviews under
-// "Will not have", and anonymous answers would need results worked out on the server (roles are not
-// enforced there yet).
+// No pulse surveys: docs/SPEC.md keeps engagement surveys and performance reviews under "Will not have"
+// (product owner's decision, 2026-12-13), and anonymous answers would need results worked out on the server
+// (roles are not enforced there yet).
 import { quarterLabel, quarterStart } from '@/domain/retention'
 import type { DB } from '@/domain/types'
 import { addDays, addMonths, type ISODate } from '@/lib/dates'
