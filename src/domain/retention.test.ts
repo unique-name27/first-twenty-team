@@ -8,6 +8,7 @@ import {
   averageTenureMonths,
   exitKind,
   exitsByQuarter,
+  neverStarted,
   retention12,
   turnover12,
 } from '@/domain/retention'
@@ -64,6 +65,23 @@ describe('turnover12', () => {
     expect(t.count).toBe(1)
     expect(t.involuntary).toBe(1)
     expect(t.pct).toBeNull()
+  })
+
+  it('never shows a base of 5 next to no rate: an average just under 5 shows as 4.9', () => {
+    // Five people all year; one leaves Jun 12, so 347 days at 5 and 18 at 4: 1807 / 365 = 4.95.
+    const t = turnover12(db({ hires: 4, leaver: { endDate: '2026-06-12', type: 'resigned_notice' } }), '2026-06-30')
+    expect(t.count).toBe(1)
+    expect(t.pct).toBeNull()
+    expect(t.base).toBe(4.9)
+  })
+
+  it('leaves out a hire who never started (offboarded before their start date)', () => {
+    const d = db()
+    d.people.push({ ...d.people[1], id: 'p-backout', hireNumber: 9, startDate: '2026-07-06', endDate: '2026-06-15', separation: { type: 'resigned_notice', reason: 'Took another offer', lastDay: '2026-06-15' } })
+    expect(neverStarted(d.people[d.people.length - 1])).toBe(true)
+    expect(neverStarted(d.people[1])).toBe(false)
+    expect(turnover12(d, '2026-06-30').count).toBe(0)
+    expect(exitsByQuarter(d, '2026-06-30').reduce((n, q) => n + q.voluntary + q.involuntary + q.unrecorded, 0)).toBe(0)
   })
 })
 

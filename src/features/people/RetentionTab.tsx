@@ -3,7 +3,7 @@
 // The figures come from src/domain/retention.ts.
 import { useMemo } from 'react'
 import { headcountSeries } from '@/domain/people'
-import { absenceByMonth, absenceRate, averageHeadcount, averageTenureMonths, exitKind, exitsByQuarter, MIN_RATE_N, retention12, turnover12 } from '@/domain/retention'
+import { absenceByMonth, absenceRate, averageHeadcount, averageTenureMonths, exitKind, exitsByQuarter, MIN_RATE_N, neverStarted, retention12, turnover12 } from '@/domain/retention'
 import type { DB } from '@/domain/types'
 import { addDays, addMonths, fmtMonth, today } from '@/lib/dates'
 import { plural } from '@/lib/format'
@@ -26,7 +26,7 @@ function useRetention(db: DB, t: string) {
     const absence = absenceByMonth(db, t)
     const absenceFrom = absence[0]?.month ?? t
     const absenceTo = addDays(addMonths(absence[absence.length - 1]?.month ?? t, 1), -1)
-    const exits = db.people.filter((p) => p.endDate && p.endDate <= t)
+    const exits = db.people.filter((p) => p.endDate && p.endDate <= t && !neverStarted(p))
     return {
       points,
       from: points[0]?.date ?? t,
