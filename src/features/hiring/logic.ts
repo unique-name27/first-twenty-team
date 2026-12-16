@@ -128,6 +128,29 @@ export function jobRowData(db: DB, v: Viewer, job: Job, date: ISODate, nowISO: I
   }
 }
 
+/** What needs a person today across the jobs the viewer sees: stuck candidates and the next interview. */
+export type JobsAttention = {
+  stuck: number
+  stuckJobs: Array<{ jobId: ID; title: string; stuck: number }>
+  nextInterview: NextInterview | null
+}
+
+/**
+ * The strip at the top of Hiring > Jobs. Only full-access rows on live jobs count stuck candidates
+ * (jobRowData already zeroes the rest); the soonest upcoming interview across all rows is the next one.
+ */
+export function jobsAttention(rows: JobRowData[]): JobsAttention {
+  const stuckJobs = rows
+    .filter((r) => r.stuck > 0)
+    .map((r) => ({ jobId: r.job.id, title: r.job.title, stuck: r.stuck }))
+    .sort((a, b) => b.stuck - a.stuck || a.title.localeCompare(b.title))
+  const upcoming = rows
+    .map((r) => r.nextInterview)
+    .filter((n): n is NextInterview => n !== null)
+    .sort((a, b) => a.interview.startsAt.localeCompare(b.interview.startsAt))
+  return { stuck: stuckJobs.reduce((n, j) => n + j.stuck, 0), stuckJobs, nextInterview: upcoming[0] ?? null }
+}
+
 /**
  * Headcount plan lines still waiting for a job: not cut or filled, and with no live linked job (a
  * draft, open, on hold or filled job already shows as its own row). Hiring managers see only lines
