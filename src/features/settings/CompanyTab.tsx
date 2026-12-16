@@ -644,7 +644,7 @@ function CashPanel({ company }: { company: Company }) {
   return (
     <EditablePanel<Cash>
       title="Cash, spend and revenue"
-      subtitle="Runway in Comp and plan comes from these."
+      subtitle="Runway in Compensation comes from these."
       icon="coins"
       value={value}
       editLabel="Update cash"

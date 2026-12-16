@@ -89,10 +89,10 @@ export const links = {
   newContractor: () => href('people', 'contractors', 'new'),
   offboard: (personId: string) => href('person', personId, 'offboard'),
   changeJob: (personId: string) => href('person', personId, 'change'),
-  // Comp and plan
+  // Compensation
   comp: (tab?: 'table' | 'components' | 'plan' | 'cost' | 'payruns' | 'bands' | 'variable' | 'benefits' | 'equity') =>
     href('comp', tab),
-  /** Comp and plan > Pay runs, on one pay period when its start date is given. */
+  /** Compensation > Pay runs, on one pay period when its start date is given. */
   payRun: (periodStart?: string) => href('comp', 'payruns', periodStart),
   // Compliance
   compliance: (tab?: 'milestones' | 'i9' | 'calendar' | 'training' | 'notices' | 'soc2' | 'records') => href('compliance', tab),

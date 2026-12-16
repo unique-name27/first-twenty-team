@@ -208,7 +208,7 @@ function PayRunSettingsPanel() {
       id="pay-run-settings"
       title="Pay run settings"
       icon="calendar"
-      subtitle="The pay calendar behind Comp and plan, Pay runs, and the inbox's Run payroll by reminder. Your provider still runs the payroll."
+      subtitle="The pay calendar behind Compensation, Pay runs, and the inbox's Run payroll by reminder. Your provider still runs the payroll."
       value={value}
       editLabel="Edit pay run settings"
       saveLabel="Save pay run settings"

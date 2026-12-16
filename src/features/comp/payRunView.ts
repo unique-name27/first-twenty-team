@@ -1,4 +1,4 @@
-// Pure helpers that shape pay run prep (src/domain/payrun) for Comp and plan > Pay runs (tested in payRunView.test.ts):
+// Pure helpers that shape pay run prep (src/domain/payrun) for Compensation > Pay runs (tested in payRunView.test.ts):
 // which period the page opens on, the status word per period, time off and estimate wording, what changed, the list
 // of things to check, who marked a run submitted, and the printable regular paydays notice (Labor Code 207,
 // docs/LAW.md w-payday-notice).
