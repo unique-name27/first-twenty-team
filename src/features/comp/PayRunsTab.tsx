@@ -1,4 +1,4 @@
-// Comp and plan > Pay runs (#comp.payruns[.<period start>], docs/SPEC.md PAY RUN PREP): each pay period prepared for
+// Compensation > Pay runs (#comp.payruns[.<period start>], docs/SPEC.md PAY RUN PREP): each pay period prepared for
 // the payroll provider or PEO. Who is on payroll, what changed, an estimated gross per person, the things to check
 // before submitting, an export (generic CSV, ADP RUN time sheet import, Justworks bonus upload), Mark submitted, and
 // the totals from the provider that Cost and runway uses as actuals. The provider keeps taxes, filings, pay stubs and

@@ -1,4 +1,4 @@
-// Comp and plan > Components > Variable pay (#comp.variable): who earns variable pay on top of base when targets are
+// Compensation > Components > Variable pay (#comp.variable): who earns variable pay on top of base when targets are
 // met, and what it adds up to a year. Read only; variable pay is set when pay is changed (a person's Job and pay).
 // Performance reviews are not tracked (docs/SPEC.md, Will not have), so this shows targets, never results.
 import { useMemo } from 'react'

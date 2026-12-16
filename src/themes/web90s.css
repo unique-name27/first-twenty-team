@@ -1275,7 +1275,7 @@
    cells 16px a side and dense ones 12px; 12px and 10px here would pay for the grid, so this look
    never makes a table wider than the others do (the checklists table fits at 1280 again). Dense
    cells get 8px: dense tables often sit in a half-width panel, whose beveled frame leaves about
-   10px less room than the default look's panel, and at 10px the 409A table (Comp and plan, Equity)
+   10px less room than the default look's panel, and at 10px the 409A table (Compensation, Equity)
    came out 5px wider than its panel at 1280. */
 [data-look="web90s"] .ft-table:not(.ft-table--dense) .ft-table__th:not(.ft-lookpreview:not([data-look="web90s"]) *),
 [data-look="web90s"] .ft-table:not(.ft-table--dense) .ft-table__cell:not(.ft-lookpreview:not([data-look="web90s"]) *) {
@@ -1289,7 +1289,7 @@
 
 /* A dense table's long column head wraps to two lines instead of setting its column's width, as the comic look's
    heads do: the padding alone left no slack, and with every head on one line ('Safe harbor until', 'Price a share')
-   the 409A table (Comp and plan, Equity) was 29px wider than its half-width panel at 1200. Its narrowest is then set
+   the 409A table (Compensation, Equity) was 29px wider than its half-width panel at 1200. Its narrowest is then set
    by the cells (a date, the Superseded badge), not the heads. Heads sit on the bottom bevel. */
 [data-look="web90s"] .ft-table.ft-table--dense .ft-table__th:not(.ft-lookpreview:not([data-look="web90s"]) *) {
   white-space: normal;

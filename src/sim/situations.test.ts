@@ -144,7 +144,7 @@ describe('on seed-8, 60 days', () => {
     const jobId = args<{ jobId: string }>(closed[0]).jobId
     expect(at820(sim, '2026-10-05').map((t) => t.action)).toContain('closeOutRemaining')
     expect(sim.db.applications.filter((a) => a.jobId === jobId && a.status === 'active')).toEqual([])
-    // The closed job's plan line reads as cut (as Comp and plan shows it), so the Monday's planning still
+    // The closed job's plan line reads as cut (as Compensation shows it), so the Monday's planning still
     // adds a role at 08:30, and it opens as a job.
     const after = sim.trace.filter((t) => t.day >= '2026-10-05' && (t.action === 'addPlanLine' || t.action === 'openJobFromPlan'))
     expect(after.map((t) => `${t.day} ${t.time} ${t.action}`)[0]).toBe('2026-10-05 08:30 addPlanLine')

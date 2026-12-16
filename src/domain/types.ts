@@ -68,13 +68,13 @@ export type Company = {
   eddAccountNumber?: string
   /**
    * Date of the first W-2 payroll (starts the EDD DE 1 clock). When missing, the earliest start date stands in.
-   * The first pay run marked submitted in Comp and plan > Pay runs fills it with that payday when it is empty.
+   * The first pay run marked submitted in Compensation > Pay runs fills it with that payday when it is empty.
    */
   firstPayrollOn?: ISODate
   /** Pay run prep settings (Settings > Company and Link-outs). Unset fields use the defaults in src/domain/payrun. */
   payroll?: PayrollPrepSettings
   /**
-   * Pay periods marked submitted to the provider, and the totals entered from it (Comp and plan > Pay runs).
+   * Pay periods marked submitted to the provider, and the totals entered from it (Compensation > Pay runs).
    * Its own top-level field so a Mark submitted never collides with a Settings edit (documents merge by field).
    */
   payRuns?: PayRunRecord[]

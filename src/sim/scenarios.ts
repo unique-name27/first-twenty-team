@@ -62,7 +62,7 @@ export type CompanyPlan = {
   pipeline: [number, number]
   /** Hiring managers other than the founder draft their own offers, and Admin approves them. */
   managersDraftOffers: boolean
-  /** Settings > Org and Comp and plan > Bands on the founding day. */
+  /** Settings > Org and Compensation > Bands on the founding day. */
   setup?: {
     departments?: Array<{ id: ID; name: string }>
     levels?: Array<{ id: ID; code: string; name: string; track: 'ic' | 'manager' | 'executive'; order: number; description?: string }>

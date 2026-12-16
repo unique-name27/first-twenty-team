@@ -590,7 +590,7 @@ export class TimeMachine implements MachineHost {
   }
 
   /**
-   * Comp and plan > Plan, Add a line, for a role template drawn with `rng` (from a department's templates
+   * Compensation > Plan, Add a line, for a role template drawn with `rng` (from a department's templates
    * when one is given), starting LEAD_DAYS and up to two weeks out, at the band's midpoint.
    */
   planRole(rng: Rng, time: string, opts: PlanRoleOptions = {}): ID | null {
@@ -621,7 +621,7 @@ export class TimeMachine implements MachineHost {
     }
   }
 
-  /** Comp and plan > Plan, Open job, with the hiring manager the plan line suggests; then Edit details and Mark posted. */
+  /** Compensation > Plan, Open job, with the hiring manager the plan line suggests; then Edit details and Mark posted. */
   openFromPlan(planSlotId: ID, openAt: string, postAt: string): ID {
     const slot = this.db.plan.find((s) => s.id === planSlotId)
     const hm = slot ? hiringManagerForSlot(this.db, slot, this.admin.id, this.day) : this.admin.id

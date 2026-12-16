@@ -1,6 +1,6 @@
 // A simulated company's numbers on a day, for the simulator's tiles and charts: headcount, people starting,
 // open roles, the pipeline, offers out, starts and departures so far, people on leave and the monthly payroll
-// (the loaded run-rate Comp and plan shows). Pure and quick enough to take every simulated day.
+// (the loaded run-rate Compensation shows). Pure and quick enough to take every simulated day.
 import { runRate } from '@/domain/pay'
 import { employedOn, incomingOn } from '@/domain/people'
 import type { DB } from '@/domain/types'

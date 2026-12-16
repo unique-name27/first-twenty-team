@@ -1,4 +1,4 @@
-// Comp and plan > Benefits (#comp.benefits): the group health plan as Settings, Company records it, what Cost and
+// Compensation > Benefits (#comp.benefits): the group health plan as Settings, Company records it, what Cost and
 // runway counts for benefits today and whom that leaves out, and the links to where benefits are really run. Read
 // only: enrollment and open enrollment stay with the PEO or broker, so the app keeps a summary link and a cost per
 // person and nothing else (docs/SPEC.md, Will not have). Edits happen in Settings.

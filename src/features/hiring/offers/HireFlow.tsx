@@ -115,7 +115,7 @@ export function HireDetails({ offerId }: { offerId: ID }) {
                 <>
                   {' '}
                   <a href={links.comp('equity')} className="ft-link -my-2 inline-flex min-h-10 items-center font-semibold text-accent underline">
-                    Record a 409A in Comp and plan &gt; Equity
+                    Record a 409A in Compensation &gt; Equity
                   </a>
                 </>
               )}

@@ -1,4 +1,4 @@
-// Equity setup sheets for Comp and plan > Equity: record or correct a 409A valuation, and edit the cap table
+// Equity setup sheets for Compensation > Equity: record or correct a 409A valuation, and edit the cap table
 // numbers (authorized, fully diluted, founder and pool shares). The writes are the pure functions in
 // src/domain/equity.ts (addValuation, updateValuation, removeValuation, updateCapTable); the cap table tool
 // stays the source of truth, so these are the founder's planning copy.
