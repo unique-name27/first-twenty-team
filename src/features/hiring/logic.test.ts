@@ -26,6 +26,8 @@ import {
   guessTimezone,
   hourlyDesiredFits,
   jobAgeText,
+  jobsAttention,
+  type JobRowData,
   lastActivityFor,
   missingWorkEmailHint,
   moveStage,
@@ -104,6 +106,36 @@ describe('job list', () => {
     )
     expect(plannedRows(db, viewer(db, 'admin', 'p-founder')).map((s) => s.id)).toEqual(['ps-eng', 'ps-pm'])
     expect(plannedRows(db, viewer(db, 'manager', 'p-tomas')).map((s) => s.id)).toEqual(['ps-eng'])
+  })
+})
+
+describe('jobs attention strip', () => {
+  const base = fixtureDB().jobs[0]
+  const row = (id: string, stuck: number, startsAt?: string): JobRowData =>
+    ({
+      job: { ...base, id, title: `Job ${id}` },
+      access: 'full',
+      funnel: [],
+      active: 0,
+      daysOpen: 3,
+      stuck,
+      nextInterview: startsAt ? ({ interview: { startsAt }, candidateId: 'c', candidateName: 'Pat', appId: 'a' } as unknown as JobRowData['nextInterview']) : null,
+      backfillForName: null,
+    }) as JobRowData
+
+  it('adds up stuck candidates, worst job first, and skips jobs with none', () => {
+    const a = jobsAttention([row('a', 2), row('b', 0), row('c', 5)])
+    expect(a.stuck).toBe(7)
+    expect(a.stuckJobs.map((j) => j.jobId)).toEqual(['c', 'a'])
+  })
+
+  it('picks the soonest interview across jobs', () => {
+    const a = jobsAttention([row('a', 0, '2026-12-22T17:00:00Z'), row('b', 0, '2026-12-21T17:00:00Z'), row('c', 0)])
+    expect(a.nextInterview?.interview.startsAt).toBe('2026-12-21T17:00:00Z')
+  })
+
+  it('is empty when nothing needs a person', () => {
+    expect(jobsAttention([row('a', 0)])).toEqual({ stuck: 0, stuckJobs: [], nextInterview: null })
   })
 })
 
