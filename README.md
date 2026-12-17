@@ -103,5 +103,7 @@ confirm with counsel or your PEO.
 
 ## License
 
-First Twenty is open source under the [Apache License 2.0](LICENSE). Anyone may use, change, share and
-sell First Twenty, as long as they keep the license notice.
+Free to use for noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE). Parts made by others keep their own licenses.
+
+Copies of First Twenty published before this change were released under the Apache License 2.0, and
+those copies stay under it.

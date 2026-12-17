@@ -10,7 +10,7 @@ Everyone writes code with [Claude Code](https://code.claude.com/docs/en/setup), 
 
 ## This repo is public
 
-First Twenty is open source. Everything here is visible to anyone: the code, the commit history, issues,
+First Twenty's source is public. Everything here is visible to anyone: the code, the commit history, issues,
 pull requests and every comment. Use demo data only. Never write names or details from founder usability
 sessions in the repo, an issue or a pull request. Never commit or paste secrets. Security problems go
 through [`SECURITY.md`](SECURITY.md), never a public issue or pull request.
@@ -18,9 +18,9 @@ through [`SECURITY.md`](SECURITY.md), never a public issue or pull request.
 **Outside contributions:** during the eight-week project, people outside the team may open issues. Pull
 requests from outside the team are welcome after week 8.
 
-**License:** First Twenty is open source under the [Apache License 2.0](LICENSE). Anyone may use, change,
-share and sell it, as long as they keep the license notice. Under section 5 of the license, anything you
-submit to the project is under Apache-2.0 too, unless you explicitly say otherwise.
+**License:** First Twenty is free to use for noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+Parts made by others keep their own licenses. Anything you submit to the project is under the same
+license. Contributions made before this change came in under the Apache License 2.0.
 
 ## Set up (week 1)
 

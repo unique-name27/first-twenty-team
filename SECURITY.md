@@ -1,6 +1,6 @@
 # Security policy
 
-First Twenty is open source, and this repo is public. Please report security problems privately, so they
+This repo is public. Please report security problems privately, so they
 can be fixed before anyone else can use them.
 
 ## How to report
