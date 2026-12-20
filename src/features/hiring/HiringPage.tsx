@@ -79,7 +79,7 @@ export function HiringPage({ route }: PageProps) {
         actions={
           <>
             <Button variant="primary" icon="user-plus" onClick={() => navigate('hiring', 'add')}>
-              Add candidate
+              New candidate
             </Button>
             {isAdmin && (
               <Button icon="briefcase" onClick={() => navigate('hiring', 'new-job')}>
