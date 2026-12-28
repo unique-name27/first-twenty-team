@@ -1,22 +1,21 @@
 // Home: tonight's HR work and where the company stands, on one screen (docs/SPEC.md, Home dashboard).
-// Admin: Tonight header, inbox, next threshold, headcount vs plan, this week, hiring pulse, checklists
-// in flight and people cost. Hiring manager: their inbox, their week (interviews they are on), their
+// Admin: what to do first, four sections and a calendar (TeamHome.tsx). Hiring manager: their inbox, their week (interviews they are on), their
 // jobs' pulse and their team's who's out; no cost, compliance or threshold card. Headcount 1 (the
-// founder, even with a first hire who has not started yet): the First hire kit replaces the cost,
-// onboarding and hiring blocks. Employees land on Me (the App routes them there); this page shows a
+// founder, even with a first hire who has not started yet): the First hire kit, the inbox and the next
+// threshold. Employees land on Me (the App routes them there); this page shows a
 // pointer if reached anyway.
 //
 // The two columns respond to the page's own width (a container query), not the viewport: the Display
 // menu's text size zooms the page, so at 150% a 1280px window lays out like an 853px one.
 import type { ReactNode } from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { revealHomeCalendar } from '@/app/homeCalendar'
 import type { PageProps } from '@/app/routes'
 import { links } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { isInReportingLine } from '@/domain/access'
 import { firstHireKitShown, inboxItems, isSoloWorkspace, tonightHeadline, tonightSummary } from '@/domain/inbox'
 import type { ID, Viewer } from '@/domain/types'
-import { PeopleCostCard } from '@/features/comp'
 import { NextThresholdCard } from '@/features/compliance'
 import { HiringPulse } from '@/features/hiring/interviews'
 import { ChecklistsInFlight } from '@/features/people'
@@ -24,11 +23,10 @@ import { WhosOutStrip } from '@/features/timeoff'
 import { addDays, type ISODate, today } from '@/lib/dates'
 import { plural } from '@/lib/format'
 import { useDB } from '@/store/db'
-import { usePrefs } from '@/store/prefs'
 import { cx, EmptyState, Icon, PageHeader, Panel } from '@/ui'
 import { InboxView } from './Inbox'
-import { NewHome } from './NewHome'
 import { FirstHireKitPanel, GrowthPanel, ThisWeekPanel } from './panels'
+import { TeamHome } from './TeamHome'
 
 /** One block in the two-column layout; `order` sets its place in the single column. */
 function Slot({ order, children }: { order: number; children: ReactNode }) {
@@ -110,9 +108,8 @@ function AdminHome({ viewer }: { viewer: Viewer }) {
   const noJobsYet = db.jobs.length === 0
   // Headcount 1 with a first hire on the way: the kit stays, and their pre-start checklist shows too.
   const incoming = kit && !solo
-  const layout = usePrefs((s) => s.homeLayout)
-  // The first hire kit keeps its own page: the new layout is for a company that already has a team.
-  if (layout === 'new' && !kit) return <NewHome items={items} date={date} viewer={viewer} />
+  // The first hire kit keeps its own page; a company with a team gets Do first, four sections and a calendar.
+  if (!kit) return <TeamHome items={items} date={date} viewer={viewer} />
   return (
     <>
       <PageHeader
@@ -131,75 +128,41 @@ function AdminHome({ viewer }: { viewer: Viewer }) {
           ) : undefined
         }
       />
-      {kit ? (
-        <Columns
-          main={
-            <>
-              <Slot order={1}>
-                <FirstHireKitPanel showOpenJob={noJobsYet} />
-              </Slot>
-              <Slot order={2}>
-                <InboxPanel items={items} date={date} viewer={viewer} />
-              </Slot>
-              <Slot order={4}>
-                <GrowthPanel solo />
-              </Slot>
-            </>
-          }
-          side={
-            <>
-              <Slot order={3}>
-                <NextThresholdCard />
-              </Slot>
-              {incoming && (
-                <Slot order={5}>
-                  <ChecklistsInFlight />
-                </Slot>
-              )}
-              {openJobs > 0 && (
-                <Slot order={6}>
-                  <PulsePanel />
-                </Slot>
-              )}
-              <Slot order={7}>
-                <ThisWeekPanel viewer={viewer} />
-              </Slot>
-            </>
-          }
-        />
-      ) : (
-        <Columns
-          main={
-            <>
-              <Slot order={1}>
-                <InboxPanel items={items} date={date} viewer={viewer} />
-              </Slot>
-              <Slot order={3}>
-                <GrowthPanel />
-              </Slot>
-              <Slot order={4}>
-                <ThisWeekPanel viewer={viewer} />
-              </Slot>
-            </>
-          }
-          side={
-            <>
-              <Slot order={2}>
-                <NextThresholdCard />
-              </Slot>
+      <Columns
+        main={
+          <>
+            <Slot order={1}>
+              <FirstHireKitPanel showOpenJob={noJobsYet} />
+            </Slot>
+            <Slot order={2}>
+              <InboxPanel items={items} date={date} viewer={viewer} />
+            </Slot>
+            <Slot order={4}>
+              <GrowthPanel solo />
+            </Slot>
+          </>
+        }
+        side={
+          <>
+            <Slot order={3}>
+              <NextThresholdCard />
+            </Slot>
+            {incoming && (
               <Slot order={5}>
-                <PulsePanel />
-              </Slot>
-              <Slot order={6}>
                 <ChecklistsInFlight />
               </Slot>
-              <Slot order={7}>
-                <PeopleCostCard />
+            )}
+            {openJobs > 0 && (
+              <Slot order={6}>
+                <PulsePanel />
               </Slot>
-            </>
-          }
-        />
-      )}
+            )}
+            <Slot order={7}>
+              <ThisWeekPanel viewer={viewer} />
+            </Slot>
+          </>
+        }
+      />
     </>
   )
 }
@@ -281,8 +244,15 @@ function ManagerHome({ viewer }: { viewer: Viewer }) {
   )
 }
 
-export function HomePage(_: PageProps) {
+export function HomePage({ route }: PageProps) {
   const viewer = useViewer()
+  const toCalendar = route.segments[1] === 'calendar'
+  useEffect(() => {
+    // After the app's own scroll to the top of a new page (App.tsx).
+    if (!toCalendar) return
+    const t = setTimeout(revealHomeCalendar, 30)
+    return () => clearTimeout(t)
+  }, [toCalendar])
   if (viewer.role === 'employee') {
     return (
       <EmptyState

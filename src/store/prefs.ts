@@ -9,8 +9,6 @@ const KEY = 'first-twenty:prefs:v1'
 
 export type Theme = 'system' | 'light' | 'dark'
 export type TextScale = 1 | 1.15 | 1.3 | 1.5
-/** Admin's Home: the current two columns, or the new layout being tried out (docs/SPEC.md, Home). */
-export type HomeLayout = 'current' | 'new'
 
 type Prefs = {
   viewAs: { role: Role; personId: ID | null }
@@ -29,8 +27,6 @@ type Prefs = {
   clockOverride: string | null
   /** Inbox filter on Home. */
   inboxFilter: 'all' | 'you' | 'them'
-  /** Which Home an Admin sees. */
-  homeLayout: HomeLayout
 }
 
 type PrefsState = Prefs & {
@@ -44,7 +40,6 @@ type PrefsState = Prefs & {
   togglePrivacyBlur: () => void
   setClock: (d: string | null) => void
   setInboxFilter: (f: Prefs['inboxFilter']) => void
-  setHomeLayout: (l: HomeLayout) => void
 }
 
 const DEFAULTS: Prefs = {
@@ -57,7 +52,6 @@ const DEFAULTS: Prefs = {
   privacyBlur: false,
   clockOverride: null,
   inboxFilter: 'all',
-  homeLayout: 'current',
 }
 
 function load(): Prefs {
@@ -68,8 +62,7 @@ function load(): Prefs {
     const scale = [1, 1.15, 1.3, 1.5].includes(Number(p.textScale)) ? (p.textScale as TextScale) : 1
     // A renamed look (the green-bar 'ledger' is now 'trading') loads as its new id.
     const look = savedLook(p.look)
-    const homeLayout: HomeLayout = p.homeLayout === 'new' ? 'new' : 'current'
-    return { ...DEFAULTS, ...p, textScale: scale, look, homeLayout }
+    return { ...DEFAULTS, ...p, textScale: scale, look }
   } catch {
     return DEFAULTS
   }
@@ -86,7 +79,6 @@ function pick(s: PrefsState): Prefs {
     privacyBlur: s.privacyBlur,
     clockOverride: s.clockOverride,
     inboxFilter: s.inboxFilter,
-    homeLayout: s.homeLayout,
   }
 }
 
@@ -117,6 +109,5 @@ export const usePrefs = create<PrefsState>((set, get) => {
       update({ clockOverride })
     },
     setInboxFilter: (inboxFilter) => update({ inboxFilter }),
-    setHomeLayout: (homeLayout) => update({ homeLayout }),
   }
 })

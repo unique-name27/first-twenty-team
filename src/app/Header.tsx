@@ -1,13 +1,12 @@
-// Global header: sync status, search, + New, backup age, privacy blur, display options, the shortcut
-// sheet and Ask <assistant>. Shown at the top of every page (inside the main column on wide screens). Also
-// the shell's notices: preview, sample company and server sync banners.
+// The pieces of the top bar (TopBar.tsx): sync status, Undo, + New, and the Display and shortcut dialogs
+// the account menu opens. Also the shell's notices: preview, sample company and server sync banners.
 import { Fragment, type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { daysBetween, fmtDate, fmtDateTime, fmtTime, parseDate, toISODate, today } from '@/lib/dates'
 import { copyText, downloadFile } from '@/lib/files'
 import { plural } from '@/lib/format'
 import { companyStem } from '@/store/backup'
 import { sampleIsCurrent, useDB } from '@/store/db'
-import { type HomeLayout, type TextScale, type Theme, usePrefs } from '@/store/prefs'
+import { type TextScale, type Theme, usePrefs } from '@/store/prefs'
 import {
   describeRecord,
   detectHostContext,
@@ -24,7 +23,6 @@ import {
   tooLargeText,
 } from '@/features/settings/serverLogic'
 import { focusServerStep } from '@/features/settings/serverFocus'
-import { AskButton } from '@/features/assistant'
 import {
   clearRefreshed,
   clearReplacedRemotely,
@@ -44,7 +42,7 @@ import {
   useSyncStatus,
 } from '@/sync'
 import { LOOKS } from '@/themes/registry'
-import { cx, Icon, Kbd, Menu, type MenuItem, Modal, restoreFocus, Segmented, Switch, toast, useTwoStepConfirm } from '@/ui'
+import { cx, Icon, Menu, type MenuItem, Modal, restoreFocus, Segmented, Switch, toast, useTwoStepConfirm } from '@/ui'
 import { LookPicker } from './LookPicker'
 import { href, links, navigate, useRoute } from './router'
 import { keyLabel, useShortcut, useShortcutList } from './shortcuts'
@@ -56,7 +54,7 @@ export function openPalette() {
   window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT))
 }
 
-function NewMenu() {
+export function NewMenu() {
   const viewer = useViewer()
   const items: MenuItem[] =
     viewer.role === 'admin'
@@ -98,93 +96,38 @@ function NewMenu() {
   )
 }
 
-function BackupChip() {
-  const meta = useDB((s) => s.db.meta)
-  const viewer = useViewer()
-  if (viewer.role !== 'admin') return null
+/** When the last backup was downloaded, in a few words. `stale` after a week, or when there is none. */
+export function useBackupAge(): { text: string; stale: boolean; title: string } {
+  const lastExportedOn = useDB((s) => s.db.meta.lastExportedOn)
   // lastExportedOn is a UTC timestamp; compare by the local calendar day (an evening backup is still today).
-  const last = meta.lastExportedOn ? toISODate(parseDate(meta.lastExportedOn)) : undefined
+  const last = lastExportedOn ? toISODate(parseDate(lastExportedOn)) : undefined
   const age = last ? daysBetween(last, today()) : null
-  const stale = age == null || age > 7
-  const text = age == null ? 'No backup yet' : age === 0 ? 'Backed up today' : `Backup ${age}d ago`
-  return (
-    <a
-      href={links.settings('data')}
-      title={last ? `Last backup ${fmtDate(last)}. Click to back up now.` : 'You have not downloaded a backup yet. Click to back up.'}
-      className={cx(
-        'ft-backup',
-        stale && 'ft-backup--stale',
-        'hidden h-10 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold md:inline-flex',
-        stale ? 'bg-warn-soft text-warn' : 'bg-surface-2 text-ink-3 hover:text-ink',
-      )}
-    >
-      <Icon name={stale ? 'alert' : 'check'} size={14} className="shrink-0" />
-      {text}
-    </a>
-  )
+  return {
+    text: age == null ? 'None yet' : age === 0 ? 'Today' : `${plural(age, 'day')} ago`,
+    stale: age == null || age > 7,
+    title: last ? `Last backup ${fmtDate(last)}. Click to back up now.` : 'You have not downloaded a backup yet. Click to back up.',
+  }
 }
 
-function BlurToggle() {
-  const blur = usePrefs((s) => s.privacyBlur)
+/** B blurs or shows pay amounts from any page; the button itself sits on Compensation (BlurToggle.tsx). */
+export function useBlurShortcut() {
   const toggle = usePrefs((s) => s.togglePrivacyBlur)
   useShortcut('b', toggle, { description: 'Blur or show pay amounts', group: 'Anywhere' })
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={blur}
-      title={blur ? 'Pay amounts are blurred. Press B to show them.' : 'Blur pay amounts for screen sharing (B)'}
-      className={cx(
-        'ft-iconbtn ft-iconbtn--ghost',
-        blur && 'ft-iconbtn--on',
-        'inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors',
-        blur ? 'bg-accent-soft text-accent-soft-ink' : 'text-ink-3 hover:bg-surface-2 hover:text-ink',
-      )}
-    >
-      <Icon name={blur ? 'eye-off' : 'eye'} size={19} />
-      <span className="sr-only">{blur ? 'Show pay amounts' : 'Blur pay amounts'}</span>
-    </button>
-  )
 }
 
-function DisplayMenu() {
-  const [open, setOpen] = useState(false)
+type DialogProps = { open: boolean; onClose: () => void }
+
+/** Look, text size, theme, pay blur, motion and shortcuts. Opened from the account menu. */
+export function DisplayDialog({ open, onClose }: DialogProps) {
   const p = usePrefs()
   const fixedPalette = !LOOKS[p.look].supportsDark
   const themeHintId = `theme-hint-${useId().replace(/:/g, '')}`
-  const homeHintId = `home-hint-${useId().replace(/:/g, '')}`
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        title="Display: look, Home layout, text size, theme, motion, shortcuts"
-        className="ft-iconbtn ft-iconbtn--ghost inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink"
-      >
-        <Icon name="monitor" size={19} />
-        <span className="sr-only">Display options</span>
-      </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Display" width={600}>
+      <Modal open={open} onClose={onClose} title="Display" width={600}>
         <div className="flex flex-col gap-5">
           <div>
             <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Look</div>
             <LookPicker />
-          </div>
-          <div>
-            <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Home layout</div>
-            <Segmented<HomeLayout>
-              label="Home layout"
-              value={p.homeLayout}
-              onChange={p.setHomeLayout}
-              describedBy={homeHintId}
-              options={[
-                { value: 'current', label: 'Current' },
-                { value: 'new', label: 'New' },
-              ]}
-            />
-            <p id={homeHintId} className="mt-1.5 text-[12.5px] text-ink-3">
-              New is a trial of Admin's Home: what to do first, four sections and a calendar.
-            </p>
           </div>
           <div>
             <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Text size</div>
@@ -222,6 +165,13 @@ function DisplayMenu() {
           </div>
           <div className="flex flex-col divide-y divide-line">
             <Switch
+              id="pref-blur"
+              checked={p.privacyBlur}
+              onChange={p.setPrivacyBlur}
+              label="Blur pay amounts"
+              description="For sharing your screen. B does the same from any page."
+            />
+            <Switch
               id="pref-motion"
               checked={p.reducedMotion}
               onChange={p.setReducedMotion}
@@ -238,27 +188,16 @@ function DisplayMenu() {
           </div>
         </div>
       </Modal>
-    </>
   )
 }
 
-function ShortcutSheet() {
-  const [open, setOpen] = useState(false)
+/** Every shortcut the current screen offers. Opened with ? or from the account menu. */
+export function ShortcutDialog({ open, onOpen, onClose }: DialogProps & { onOpen: () => void }) {
   const list = useShortcutList()
-  useShortcut('?', () => setOpen(true), { description: 'Show keyboard shortcuts', group: 'Anywhere' })
+  useShortcut('?', onOpen, { description: 'Show keyboard shortcuts', group: 'Anywhere' })
   const groups = [...new Set(list.map((s) => s.group))]
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        title="Keyboard shortcuts (?)"
-        className="ft-iconbtn ft-iconbtn--ghost hidden h-11 w-11 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink sm:inline-flex"
-      >
-        <span className="font-display text-[17px] font-bold">?</span>
-        <span className="sr-only">Keyboard shortcuts</span>
-      </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Keyboard shortcuts" width={560}>
+      <Modal open={open} onClose={onClose} title="Keyboard shortcuts" width={560}>
         <div className="flex flex-col gap-5">
           {groups.map((g) => (
             <div key={g}>
@@ -289,32 +228,17 @@ function ShortcutSheet() {
           </p>
         </div>
       </Modal>
-    </>
   )
 }
 
-function SearchButton() {
+/** Ctrl K and / open search from every page, whichever search button is showing. */
+export function useSearchShortcuts() {
   useShortcut('mod+k', openPalette, { description: 'Search and jump', group: 'Anywhere' })
   useShortcut('/', openPalette, { description: 'Search and jump', group: 'Anywhere' })
-  return (
-    // Below md the top bar's Search button opens the same palette, so this field is hidden there.
-    <button
-      type="button"
-      onClick={openPalette}
-      className="ft-search hidden h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-control bg-surface px-3 text-[14px] text-ink-3 transition-colors hover:border-ink-3 hover:text-ink sm:max-w-[420px] md:flex"
-    >
-      <Icon name="search" size={17} className="shrink-0" />
-      <span className="flex-1 truncate text-left">Search people, candidates, jobs</span>
-      <span className="hidden gap-0.5 md:inline-flex">
-        <Kbd>Ctrl</Kbd>
-        <Kbd>K</Kbd>
-      </span>
-    </button>
-  )
 }
 
 /** Undo for the newest change, one click away for as long as there is one (no key chord needed). */
-function UndoButton() {
+export function UndoButton() {
   const top = useDB((s) => s.past[s.past.length - 1])
   const ref = useRef<HTMLButtonElement>(null)
   if (!top) return null
@@ -341,26 +265,6 @@ function UndoButton() {
       <Icon name="rotate-ccw" size={18} />
       <span className="hidden lg:inline">Undo</span>
     </button>
-  )
-}
-
-export function Header() {
-  return (
-    <div className="ft-header mb-6 flex items-center gap-2">
-      <SearchButton />
-      <div className="ft-header__actions ml-auto flex items-center gap-1">
-        {/* First in the row: the actions are right-aligned, so when its word changes nothing to its right
-            moves. Below md the phone top bar shows it instead (Shell), icon only. */}
-        <SyncChip className="hidden md:inline-flex" />
-        <UndoButton />
-        <BackupChip />
-        <BlurToggle />
-        <DisplayMenu />
-        <ShortcutSheet />
-        <AskButton />
-        <NewMenu />
-      </div>
-    </div>
   )
 }
 

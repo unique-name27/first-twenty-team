@@ -79,7 +79,7 @@ export const LOOKS: Record<LookId, LookInfo> = {
     id: 'bento',
     name: 'Bento',
     blurb: 'Flat green, lime, peach and blue blocks, one color per section.',
-    supportsDark: false,
+    supportsDark: true,
   },
 }
 

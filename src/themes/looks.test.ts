@@ -89,13 +89,13 @@ describe('looks (docs/LOOKS.md)', () => {
   it('only the looks with light and dark react to data-theme or the OS setting', () => {
     for (const id of LOOK_IDS) {
       const src = css(id)
-      if (id === 'sleek') continue
+      if (id === 'sleek' || id === 'bento') continue
       expect(src).not.toMatch(/data-theme|prefers-color-scheme/)
     }
   })
 
   it('ships the trading desk in place of the green-bar ledger', () => {
-    expect(LOOK_IDS).toEqual(['sleek', 'web90s', 'comic', 'trading', 'tiedye', 'bento'])
+    expect(LOOK_IDS).toEqual(['bento', 'sleek', 'web90s', 'comic', 'trading', 'tiedye'])
     expect(LOOK_IDS).not.toContain('ledger')
   })
 })

@@ -71,6 +71,8 @@ export function replaceRoute(...segments: Array<string | null | undefined | fals
  */
 export const links = {
   home: () => href('home'),
+  /** Home, scrolled to its calendar (the top bar's calendar button). */
+  homeCalendar: () => href('home', 'calendar'),
   // Hiring
   hiring: (tab?: 'jobs' | 'candidates' | 'offers' | 'kits') => href('hiring', tab),
   job: (id: string, view?: 'board' | 'list' | 'sweep' | 'edit' | 'posting') => href('job', id, view),

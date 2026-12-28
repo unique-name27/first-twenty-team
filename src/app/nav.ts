@@ -34,6 +34,11 @@ export function visibleNav(viewer: Viewer): NavItem[] {
   return NAV.filter((n) => canSeeSection(viewer, n.key))
 }
 
+/** The work areas shown as tabs. Me and Settings live in the account menu, except where Me is the home page. */
+export function mainNav(viewer: Viewer): NavItem[] {
+  return visibleNav(viewer).filter((n) => n.key !== 'settings' && (n.key !== 'me' || viewer.role === 'employee'))
+}
+
 /** Route views that belong to no section, so no nav item is current on them (an invite link's page). */
 const NO_SECTION = new Set(['invite'])
 

@@ -1,10 +1,10 @@
-// The new Home layout (docs/SPEC.md, Home, New layout), an opt-in trial of Admin's Home picked in the
-// Display menu: Do first (overdue legal deadlines), four sections (Compliance, Hiring, People,
-// Compensation) and a two-week calendar. It shows the same inbox items as the current Home, in fewer
-// words; "See all" opens the full list with snoozes, notes and law links. Data comes from board.ts.
+// Admin's Home for a company with a team (docs/SPEC.md, Home): Do first (overdue legal deadlines), four
+// sections (Compliance, Hiring, People, Compensation) and a two-week calendar. Rows are inbox items in a
+// few words; "See all" opens the full list with snoozes, notes and law links. Data comes from board.ts.
 //
-// Like the current Home, it responds to the page's own width (container queries), not the viewport.
+// It responds to the page's own width (container queries), not the viewport.
 import { type ReactNode, useId, useMemo, useState } from 'react'
+import { HOME_CALENDAR_ID } from '@/app/homeCalendar'
 import { links } from '@/app/router'
 import type { InboxItem } from '@/domain/inbox'
 import type { Viewer } from '@/domain/types'
@@ -320,7 +320,7 @@ function Swatch({ section }: { section: BoardSection }) {
 const DAY_CAP = 3
 
 function CalendarCard({ calendar, date }: { calendar: BoardCalendar; date: ISODate }) {
-  const headId = useId()
+  const headId = HOME_CALENDAR_ID
   const [more, setMore] = useState<Record<string, boolean>>({})
   return (
     <section aria-labelledby={headId} className="ft-panel ft-homecal rounded-2xl border border-line bg-surface">
@@ -425,7 +425,7 @@ function greeting(hour: number): string {
   return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 }
 
-export function NewHome({ items, date, viewer }: { items: InboxItem[]; date: ISODate; viewer: Viewer }) {
+export function TeamHome({ items, date, viewer }: { items: InboxItem[]; date: ISODate; viewer: Viewer }) {
   const db = useDB((s) => s.db)
   const board: Board = useMemo(() => homeBoard(db, items, date), [db, items, date])
   const calendar = useMemo(() => boardCalendar(db, viewer, items, date), [db, viewer, items, date])
@@ -457,7 +457,7 @@ export function NewHome({ items, date, viewer }: { items: InboxItem[]; date: ISO
   const listed = list ? items.filter((i) => list.keys.includes(i.key)) : []
 
   return (
-    <div className="ft-newhome @container">
+    <div className="ft-teamhome @container">
       <PageHeader
         eyebrow={fmtDay(date)}
         title={name ? `${hello}, ${name}` : hello}

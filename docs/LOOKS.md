@@ -5,12 +5,12 @@ First Twenty ships several complete visual styles ("looks"). The user can switch
 
 | id | Name | Brief | Light/dark |
 |---|---|---|---|
-| `sleek` | Sleek (default) | Swiss precision: the International Typographic Style set as a payroll register. White ground and true-black ink (warm charcoal in dark), one grotesk (Archivo) with tabular figures, a thick-and-thin rule over every page head, sections marked by a 2px ink rule and an uppercase micro-label instead of boxes, a hairline down the gutter between main and side columns, square corners (2px on controls), flush-left alignment, big semi-condensed numerals for the headcount (on a ruled tally scale) and the employee numbers, one ultramarine accent for action and place, chosen values in inverse ink, status as a square marker and a word. Replaced the Geist, Vercel-style default on 2026-10-11. | Light and dark |
+| `bento` | Bento (default) | Flat color blocks on a pale sage ground: deep green ink, a lime highlight, and one color per section on Home (lime Compliance, white Hiring, peach People, blue Compensation). Archivo, large soft corners, no gradients and no shadows except on things that float, square badges. The color means a section and the name always says it too. The dark version keeps the same blocks, deep instead of bright. | Light and dark |
+| `sleek` | Sleek | Swiss precision: the International Typographic Style set as a payroll register. White ground and true-black ink (warm charcoal in dark), one grotesk (Archivo) with tabular figures, a thick-and-thin rule over every page head, sections marked by a 2px ink rule and an uppercase micro-label instead of boxes, a hairline down the gutter between main and side columns, square corners (2px on controls), flush-left alignment, big semi-condensed numerals for the headcount (on a ruled tally scale) and the employee numbers, one ultramarine accent for action and place, chosen values in inverse ink, status as a square marker and a word. Replaced the Geist, Vercel-style default on 2026-10-11. | Light and dark |
 | `web90s` | 1990s web | A 1997 company intranet built in Netscape Composer: gray beveled chrome, Times New Roman, blue underlined links, bordered tables, a visitor counter, "best viewed at 800x600". Period-true, still easy to use. | Fixed palette |
 | `comic` | Comic book | A Silver Age print comic: newsprint, thick black ink outlines, Ben-Day halftone dots, CMYK primaries, caption boxes, speech-bubble notices, hand-lettered headlines. | Fixed palette |
 | `trading` | Trading desk | A professional trading terminal for running the company's people like a portfolio: near-black workspace, panels docked as square bordered windows with amber title bars, IBM Plex Mono figures in order-book tables, cyan for links and selection, green and red only for good and bad (always with a word), a ticker tape of real figures, a headcount quote with a sparkline, a quick-links bar in the function-key style (keycaps only for keys that work, such as Search; no F numbers, which the browser owns). Replaced the green-bar ledger look on 2026-10-10. | Fixed palette (dark) |
 | `tiedye` | Tie-dye | A soft pastel tie-dye shirt laid flat behind the app: a still spiral of pink, peach, butter, mint, sky and lilac with pale crinkle rings, under flat off-white panels outlined in dark plum ink, a plum accent, the Zilla Slab slab serif (tabular figures), gently rounded corners and no shadows except on things that float. Added 2026-11-11. | Fixed palette |
-| `bento` | Bento | Flat color blocks on a pale sage ground: deep green ink, a lime highlight, and one color per section on the new Home layout (lime Compliance, white Hiring, peach People, blue Compensation). Archivo, large soft corners, no gradients and no shadows except on things that float, square badges. The color means a section and the name always says it too. Added 2026-12-27 to go with the new Home layout. | Fixed palette |
 
 ## Why this exists
 
@@ -32,7 +32,7 @@ top of them (panels, tables, controls, badges) stays flat and solid. No other lo
 
 ### Selection
 
-- `usePrefs().look`: `'sleek' | 'web90s' | 'comic' | 'trading' | 'tiedye' | 'bento'`, default `'sleek'` (`src/store/prefs.ts`).
+- `usePrefs().look`: `'bento' | 'sleek' | 'web90s' | 'comic' | 'trading' | 'tiedye'`, default `'bento'` (`src/store/prefs.ts`).
 - Renamed looks: a saved id in `RENAMED_LOOKS` (`src/themes/ids.ts`) loads as its new id (`savedLook()`), so a
   device that had the old green-bar `'ledger'` opens in `'trading'`. `index.html`'s pre-paint script keeps the same
   map so the first paint matches; `src/themes/looks.test.ts` checks both.
@@ -102,7 +102,7 @@ target these (and the semantic utilities above); they never target hashed or inc
 | Toast | `ft-toaster`, `ft-toast` (+ `ft-toast--good / --neutral / --bad`) |
 | Tally, charts | `ft-tally`, `ft-chart` |
 | Ask sheet (the assistant) | `ft-askbtn` (the header button, also `ft-btn ft-btn--ghost`), `ft-assistant`, `ft-assistant__intro`, `ft-assistant__log`, `ft-assistant__turn` (+ `ft-assistant__turn--user / --assistant`), `ft-assistant__who`, `ft-assistant__status`, `ft-assistant__composer`, `ft-assistant__notice`, `ft-assistant__rename`, `ft-assistant__host` (the site after an outside link, or after an address shown as text), `ft-assistant__cutoff` (the note under an answer that was cut off), `ft-assistant__table`, `ft-markdown` (an answer's text); the suggestions reuse `ft-chips` / `ft-chip`. The composer's Stop button carries the `stop` icon, outside the destructive-verb icons (x, trash, log-out) that the looks draw as red words, so it keeps its framed secondary style |
-| Shell | `ft-app`, `ft-rail`, `ft-brand`, `ft-headcount`, `ft-nav`, `ft-navitem` (+ `ft-navitem--active`), `ft-viewas`, `ft-topbar` (phone), `ft-main`, `ft-header`, `ft-search`, `ft-banner` (+ `ft-banner--sample / --preview / --storage / --sync`), `ft-syncchip` (+ `ft-syncchip--synced / --syncing / --offline / --signed-out / --attention / --paused / --compact`), `ft-palette` |
+| Shell | `ft-app`, `ft-appbar`, `ft-topnav`, `ft-topnav__item` (+ `--on`), `ft-accountbtn`, `ft-account`, `ft-accountrow`, `ft-rail` (the phone menu), `ft-brand`, `ft-headcount`, `ft-nav`, `ft-navitem` (+ `ft-navitem--active`), `ft-viewas`, `ft-topbar` (phone), `ft-main`, `ft-header`, `ft-search`, `ft-banner` (+ `ft-banner--sample / --preview / --storage / --sync`), `ft-syncchip` (+ `ft-syncchip--synced / --syncing / --offline / --signed-out / --attention / --paused / --compact`), `ft-palette` |
 
 ### Decor slots (optional, per look)
 
@@ -110,7 +110,7 @@ target these (and the semantic utilities above); they never target hashed or inc
 
 - `Banner`: a thin strip at the top of the main column (for example a scrolling notice, a report header).
 - `Footer`: at the bottom of the main column (for example "Best viewed at 800x600" and a visitor counter).
-- `Headcount({ count, incoming })`: replaces the tally meter in the rail (for example an odometer counter).
+- `Headcount({ count, incoming })`: replaces the tally meter in the phone menu (for example an odometer counter).
 
 Decor must stay out of the way: never cover content, never steal focus, respect reduced motion, and carry
 no information that is not also shown normally.
@@ -193,7 +193,7 @@ utility selectors still in the look files, and replace those when you next touch
 | Org chart | `ft-orgchart` on the frame that scrolls sideways, `ft-orgchart__item` on each treeitem (it holds the person's box and, nested, their team), `ft-orgnode` (+ `--person / --planned / --contractor / --active`) on the box, `ft-orgnode__toggle` on the box's "N below" strip, `ft-orgchart__link` on every connector line (`border-t` bars, `border-l` stems). The focus ring sits on the focused box (`src/styles.css`), never around a whole team |
 | Pipeline | `ft-board` (board scroller), `ft-board__col`, `ft-boardcard` (+ `--selected`), `ft-boardcard__next` (+ `--overdue`); List view: `ft-boardlist` (the region), `ft-boardlist__rows` (one stage's cards), `ft-boardcard--row` (a card shown as a list row) |
 | Candidate | `ft-stepper`, `ft-stepper__step` (+ `--current / --done`); sections inside the candidate panel (SubPanel: Interviews and scorecards, Offer, Background check, Contingencies; and the Next step box): `ft-subpanel`, `ft-subpanel__head`, `ft-subpanel__icon`, `ft-subpanel__title`, `ft-subpanel__subtitle`, `ft-subpanel__actions` |
-| New Home layout | `ft-newhome`, `ft-dofirst`, `ft-dofirst__item` (+ `--first`), `ft-homecard` (+ `--compliance / --hiring / --people / --comp`), `ft-homerow`, `ft-homecal`, `ft-homechip` and `ft-homeswatch` (same four modifiers) |
+| Home | `ft-teamhome`, `ft-dofirst`, `ft-dofirst__item` (+ `--first`), `ft-homecard` (+ `--compliance / --hiring / --people / --comp`), `ft-homerow`, `ft-homecal`, `ft-homechip` and `ft-homeswatch` (same four modifiers) |
 | Inbox | `ft-inboxrow` (+ `--bad` on overdue legal rows, which draw the red marker) |
 | Lists and marks | `ft-navlist`, `ft-navlist__item` (+ `--on`) (interview kits); `ft-checkmark` (+ `--done / --open / --na`) (checklist task marks, background check step numbers); `ft-why` (a checklist task's "Why this matters" toggle) |
 | Tables and tiles | `ft-matrix` (debrief and training cross tables); `ft-datetile` (+ `--bad / --warn`), `ft-datetile__weekday`, `ft-datetile__day` (compliance calendar); the calendar's Course and Source pills carry `ft-cite-link` / `ft-cite`; SOC 2 gap rows `ft-row--gap` |
@@ -206,7 +206,7 @@ utility selectors still in the look files, and replace those when you next touch
 A look that matches hand-built markup with `:not([class*="ft-"])` must list the hook above for the same
 element, or the element drops out of that rule.
 
-### Sleek (default) conventions
+### Sleek conventions
 
 What `src/themes/sleek.css` does beyond recoloring, so a screen change can be checked against it:
 

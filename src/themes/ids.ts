@@ -3,9 +3,9 @@
 export type LookId = 'sleek' | 'web90s' | 'comic' | 'trading' | 'tiedye' | 'bento'
 
 /** Display order in the Display menu and the command palette. */
-export const LOOK_IDS: readonly LookId[] = ['sleek', 'web90s', 'comic', 'trading', 'tiedye', 'bento']
+export const LOOK_IDS: readonly LookId[] = ['bento', 'sleek', 'web90s', 'comic', 'trading', 'tiedye']
 
-export const DEFAULT_LOOK: LookId = 'sleek'
+export const DEFAULT_LOOK: LookId = 'bento'
 
 /**
  * Looks that were renamed or replaced, by their old saved id. 'ledger' (green-bar printout) became the

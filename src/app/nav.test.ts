@@ -1,7 +1,7 @@
 // The nav item marked as the current page (aria-current) for each route view.
 import { describe, expect, it } from 'vitest'
 import type { Viewer } from '@/domain/types'
-import { activeNavKey } from './nav'
+import { activeNavKey, mainNav } from './nav'
 
 const admin: Viewer = { role: 'admin', person: undefined, personId: null }
 const employee: Viewer = { role: 'employee', person: undefined, personId: null }
@@ -23,5 +23,18 @@ describe('the current nav item', () => {
   it("is none on an invite link's page, which belongs to no section", () => {
     expect(activeNavKey('invite', admin)).toBeNull()
     expect(activeNavKey('invite', employee)).toBeNull()
+  })
+})
+
+describe('the tabs in the top bar', () => {
+  const keys = (v: Viewer) => mainNav(v).map((n) => n.key)
+
+  it('are the five work areas for an admin; Me and Settings are in the account menu', () => {
+    expect(keys(admin)).toEqual(['home', 'hiring', 'people', 'comp', 'compliance'])
+  })
+
+  it('keep Me for an employee, whose home page it is', () => {
+    expect(keys(employee)).toContain('me')
+    expect(keys(employee)).not.toContain('settings')
   })
 })

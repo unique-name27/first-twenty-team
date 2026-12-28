@@ -31,7 +31,7 @@ export function Controls({ locked, onEditSituation }: { locked: boolean; onEditS
   const goOff = off || stopped || working
   const atEnd = ready && date >= until
   return (
-    <div className="ft-sim-controls sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-paper px-4 py-2.5 sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-0 lg:rounded-xl lg:border lg:px-4">
+    <div className="ft-sim-controls sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-4 border-b border-line bg-paper px-4 py-2.5 sm:-mx-6 sm:px-6 lg:top-16 lg:-mx-0 lg:rounded-xl lg:border lg:px-4">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="primary"

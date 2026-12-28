@@ -1,7 +1,7 @@
 /*
-  Look: Bento. Fixed light palette (never follows the OS dark setting or data-theme).
+  Look: Bento, the default. Light and dark (Display menu, Theme).
   Flat color blocks on a pale sage ground: deep green ink, a lime highlight, and one color per section on
-  the new Home layout (lime for Compliance, white for Hiring, peach for People, blue for Compensation).
+  Home (lime for Compliance, white for Hiring, peach for People, blue for Compensation).
 
   The color carries meaning (which section something belongs to) and the section's name always says it
   too. It keeps to docs/LOOKS.md: no gradients, no shadows except on things that float, no tinted icon
@@ -25,8 +25,18 @@
   --bento-comp: #cfe0fb;
   --bento-comp-line: #a5bfe8;
   --bento-comp-mark: #5b8fe0;
+  --bento-compliance-track: #cbdf95;
+  --bento-people-ink: #5c3a2b;
+  --bento-comp-ink: #33456a;
+  --bento-comp-strong: #5f7fb4;
+  --bento-comp-accent: #173a78;
+  --bento-comp-accent-hover: #0f2a5a;
+  --bento-comp-accent-ink: #ffffff;
   --bento-first: #14352a;
+  --bento-first-item: #23493b;
   --bento-lime: #cdf26f;
+  --bento-button: #ffffff;
+  --bento-tab: #ffffff;
 
   /* Color. */
   --paper: #e9eeeb;
@@ -90,6 +100,125 @@
   --focus-offset: 2px;
 }
 
+/* Dark: the same blocks, deep instead of bright. The two copies stay identical (OS setting, then Theme). */
+@media (prefers-color-scheme: dark) {
+  [data-look="bento"]:not([data-theme="light"]) {
+    --bento-compliance: #29331a;
+    --bento-compliance-line: #4c5a26;
+    --bento-compliance-mark: #cdf26f;
+    --bento-compliance-track: #46552a;
+    --bento-hiring: #19211d;
+    --bento-hiring-soft: #26523c;
+    --bento-hiring-mark: #86d0a8;
+    --bento-people: #4a2b1e;
+    --bento-people-line: #6d4431;
+    --bento-people-mark: #ffb898;
+    --bento-people-ink: #f0c3ae;
+    --bento-comp: #1c2e4d;
+    --bento-comp-line: #3a5180;
+    --bento-comp-mark: #9dc1ff;
+    --bento-comp-ink: #b8cbee;
+    --bento-comp-strong: #6d8cc0;
+    --bento-comp-accent: #9dc1ff;
+    --bento-comp-accent-hover: #bcd5ff;
+    --bento-comp-accent-ink: #10203c;
+    --bento-first: #16402f;
+    --bento-first-item: #28543f;
+    --bento-lime: #cdf26f;
+    --bento-button: rgb(255 255 255 / 0.14);
+    --bento-tab: #26302b;
+    --paper: #0d1210;
+    --surface: #19211d;
+    --surface-2: #232d28;
+    --surface-3: #33403a;
+    --ink: #eef3f0;
+    --ink-2: #c3cfc8;
+    --ink-3: #a3b1a9;
+    --line: #2f3b35;
+    --line-strong: #6b7a72;
+    --control-border: #7f8f86;
+    --accent: #cdf26f;
+    --accent-hover: #ddf98f;
+    --accent-ink: #14201b;
+    --accent-soft: #26402f;
+    --accent-soft-ink: #dff0e6;
+    --good: #8fd6ad;
+    --good-soft: #1d3c2b;
+    --warn: #ffc56b;
+    --warn-soft: #3d2f12;
+    --bad: #ffab93;
+    --bad-soft: #4c2419;
+    --focus: #9dc1ff;
+    --scrim: rgb(0 0 0 / 0.6);
+    --cat-1: #5fc08c;
+    --cat-2: #ff9466;
+    --cat-3: #7fb0ff;
+    --cat-4: #e0c04a;
+    --cat-5: #e58bd0;
+    --cat-6: #5fcbd6;
+    --shadow-lg: 0 10px 26px rgb(0 0 0 / 0.55);
+    color-scheme: dark;
+  }
+}
+
+[data-look="bento"][data-theme="dark"] {
+  --bento-compliance: #29331a;
+  --bento-compliance-line: #4c5a26;
+  --bento-compliance-mark: #cdf26f;
+  --bento-compliance-track: #46552a;
+  --bento-hiring: #19211d;
+  --bento-hiring-soft: #26523c;
+  --bento-hiring-mark: #86d0a8;
+  --bento-people: #4a2b1e;
+  --bento-people-line: #6d4431;
+  --bento-people-mark: #ffb898;
+  --bento-people-ink: #f0c3ae;
+  --bento-comp: #1c2e4d;
+  --bento-comp-line: #3a5180;
+  --bento-comp-mark: #9dc1ff;
+  --bento-comp-ink: #b8cbee;
+  --bento-comp-strong: #6d8cc0;
+  --bento-comp-accent: #9dc1ff;
+  --bento-comp-accent-hover: #bcd5ff;
+  --bento-comp-accent-ink: #10203c;
+  --bento-first: #16402f;
+  --bento-first-item: #28543f;
+  --bento-lime: #cdf26f;
+  --bento-button: rgb(255 255 255 / 0.14);
+  --bento-tab: #26302b;
+  --paper: #0d1210;
+  --surface: #19211d;
+  --surface-2: #232d28;
+  --surface-3: #33403a;
+  --ink: #eef3f0;
+  --ink-2: #c3cfc8;
+  --ink-3: #a3b1a9;
+  --line: #2f3b35;
+  --line-strong: #6b7a72;
+  --control-border: #7f8f86;
+  --accent: #cdf26f;
+  --accent-hover: #ddf98f;
+  --accent-ink: #14201b;
+  --accent-soft: #26402f;
+  --accent-soft-ink: #dff0e6;
+  --good: #8fd6ad;
+  --good-soft: #1d3c2b;
+  --warn: #ffc56b;
+  --warn-soft: #3d2f12;
+  --bad: #ffab93;
+  --bad-soft: #4c2419;
+  --focus: #9dc1ff;
+  --scrim: rgb(0 0 0 / 0.6);
+  --cat-1: #5fc08c;
+  --cat-2: #ff9466;
+  --cat-3: #7fb0ff;
+  --cat-4: #e0c04a;
+  --cat-5: #e58bd0;
+  --cat-6: #5fcbd6;
+  --shadow-lg: 0 10px 26px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
 html[data-look="bento"] {
   background: var(--paper);
 }
@@ -117,32 +246,48 @@ html[data-look="bento"] {
     border-radius: var(--r-sm) !important;
   }
 
-  /* ------------------------------------------------ the new Home layout: one color per section */
+  /* ------------------------------------------------ top bar: the current tab is a raised block */
+
+  :scope[data-look="bento"] .ft-topnav__item {
+    border-radius: var(--r-pill);
+  }
+
+  :scope[data-look="bento"] .ft-topnav__item--on {
+    background: var(--bento-tab);
+    color: var(--ink);
+  }
+
+  :scope[data-look="bento"] .ft-appbar {
+    border-color: transparent;
+  }
+
+  /* ------------------------------------------------ Home: one color per section */
 
   :scope[data-look="bento"] .ft-homecard--compliance {
     --line: var(--bento-compliance-line);
-    --surface-3: #cbdf95;
+    --surface-3: var(--bento-compliance-track);
     background: var(--bento-compliance);
   }
 
   :scope[data-look="bento"] .ft-homecard--people {
     --line: var(--bento-people-line);
-    --ink-2: #5c3a2b;
+    --ink-2: var(--bento-people-ink);
     background: var(--bento-people);
   }
 
   :scope[data-look="bento"] .ft-homecard--comp {
     --line: var(--bento-comp-line);
-    --line-strong: #5f7fb4;
-    --ink-2: #33456a;
-    --accent: #173a78;
-    --accent-hover: #0f2a5a;
+    --line-strong: var(--bento-comp-strong);
+    --ink-2: var(--bento-comp-ink);
+    --accent: var(--bento-comp-accent);
+    --accent-hover: var(--bento-comp-accent-hover);
+    --accent-ink: var(--bento-comp-accent-ink);
     background: var(--bento-comp);
   }
 
   :scope[data-look="bento"] .ft-homecard .ft-btn--secondary {
     border-color: transparent;
-    background: #ffffff;
+    background: var(--bento-button);
   }
 
   :scope[data-look="bento"] .ft-homecard--hiring .ft-btn--secondary {
@@ -160,7 +305,7 @@ html[data-look="bento"] {
 
   :scope[data-look="bento"] .ft-dofirst__item {
     border-color: transparent;
-    background: #23493b;
+    background: var(--bento-first-item);
   }
 
   :scope[data-look="bento"] .ft-dofirst__item .ft-btn {

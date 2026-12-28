@@ -1,7 +1,7 @@
-// The new Home layout's data (docs/SPEC.md, Home, New layout): which section each inbox item belongs to,
+// Admin's Home data (docs/SPEC.md, Home): which section each inbox item belongs to,
 // a short glanceable row for it, the legal items to do first, the headcount and payroll figures, and a
 // two-week calendar. Pure: the date and the viewer are parameters. Items still come from
-// src/domain/inbox.ts, so both layouts always list the same work.
+// src/domain/inbox.ts, so Home and the full list always show the same work.
 //
 // Home is often open on a shared screen, so a row that would say something private about a named person
 // (a required harassment training, a leave notice, a contractor's status, someone leaving) shows a count

@@ -107,6 +107,8 @@ body,
 */
 html {
   background: var(--paper);
+  /* The top bar stays in place while the page scrolls: jumps to a heading stop below it. */
+  scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
 }
 
 body {
