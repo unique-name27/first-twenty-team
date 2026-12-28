@@ -12,6 +12,7 @@
 @import "./themes/comic.css";
 @import "./themes/trading.css";
 @import "./themes/tiedye.css";
+@import "./themes/bento.css";
 
 /*
   Breakpoints follow the width the layout really has, not the window. Text size (Display menu) zooms

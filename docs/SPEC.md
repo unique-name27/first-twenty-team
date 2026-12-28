@@ -58,6 +58,10 @@ Tonight's HR work and where the company stands, on one screen. Inbox items carry
 - Hiring pulse (open jobs, mini funnels, offers out)
 - Onboarding and offboarding in flight
 - People cost and runway (Admin only, blurs with B)
+
+New layout (a trial, off by default: Display menu, Home layout). Admin only; the first hire kit and the Hiring manager Home do not change. It shows the same inbox items in fewer words: Do first (overdue legal deadlines), then Compliance, Hiring, People and Compensation, then a two-week calendar with what is coming up. "See all" and "See everything" open the full inbox list, with snoozes, notes and law links. Two rules for what it shows:
+- No pay or cost figures. Cost and runway stay in Compensation. The headcount plan and the next pay run take their place.
+- No names on private matters (a required harassment training, a leave notice, a contractor's status, someone who is leaving): a count, and a button that opens the record. This is about what a passer-by can read on a screen, not access control.
 - First hire kit (replaces the cost, onboarding and hiring blocks while headcount is 1)
 
 ### Hiring (hiring)

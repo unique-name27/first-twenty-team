@@ -10,6 +10,7 @@ First Twenty ships several complete visual styles ("looks"). The user can switch
 | `comic` | Comic book | A Silver Age print comic: newsprint, thick black ink outlines, Ben-Day halftone dots, CMYK primaries, caption boxes, speech-bubble notices, hand-lettered headlines. | Fixed palette |
 | `trading` | Trading desk | A professional trading terminal for running the company's people like a portfolio: near-black workspace, panels docked as square bordered windows with amber title bars, IBM Plex Mono figures in order-book tables, cyan for links and selection, green and red only for good and bad (always with a word), a ticker tape of real figures, a headcount quote with a sparkline, a quick-links bar in the function-key style (keycaps only for keys that work, such as Search; no F numbers, which the browser owns). Replaced the green-bar ledger look on 2026-10-10. | Fixed palette (dark) |
 | `tiedye` | Tie-dye | A soft pastel tie-dye shirt laid flat behind the app: a still spiral of pink, peach, butter, mint, sky and lilac with pale crinkle rings, under flat off-white panels outlined in dark plum ink, a plum accent, the Zilla Slab slab serif (tabular figures), gently rounded corners and no shadows except on things that float. Added 2026-11-11. | Fixed palette |
+| `bento` | Bento | Flat color blocks on a pale sage ground: deep green ink, a lime highlight, and one color per section on the new Home layout (lime Compliance, white Hiring, peach People, blue Compensation). Archivo, large soft corners, no gradients and no shadows except on things that float, square badges. The color means a section and the name always says it too. Added 2026-12-27 to go with the new Home layout. | Fixed palette |
 
 ## Why this exists
 
@@ -31,7 +32,7 @@ top of them (panels, tables, controls, badges) stays flat and solid. No other lo
 
 ### Selection
 
-- `usePrefs().look`: `'sleek' | 'web90s' | 'comic' | 'trading' | 'tiedye'`, default `'sleek'` (`src/store/prefs.ts`).
+- `usePrefs().look`: `'sleek' | 'web90s' | 'comic' | 'trading' | 'tiedye' | 'bento'`, default `'sleek'` (`src/store/prefs.ts`).
 - Renamed looks: a saved id in `RENAMED_LOOKS` (`src/themes/ids.ts`) loads as its new id (`savedLook()`), so a
   device that had the old green-bar `'ledger'` opens in `'trading'`. `index.html`'s pre-paint script keeps the same
   map so the first paint matches; `src/themes/looks.test.ts` checks both.
@@ -47,7 +48,7 @@ top of them (panels, tables, controls, badges) stays flat and solid. No other lo
 
 - `src/styles.css`: Tailwind setup, container breakpoints, resets, the `@theme inline` mapping and the
   imports of every look stylesheet. No look-specific values here.
-- `src/themes/sleek.css`, `web90s.css`, `comic.css`, `trading.css`, `tiedye.css`: one file per look, **every selector
+- `src/themes/sleek.css`, `web90s.css`, `comic.css`, `trading.css`, `tiedye.css`, `bento.css`: one file per look, **every selector
   scoped under `[data-look="<id>"]`** (not `:root`, so preview cards can carry a look). `sleek.css` also
   defines its tokens on `:where(:root)` (zero specificity) as the default when no attribute is set, and its dark values under
   `@media (prefers-color-scheme: dark) { [data-look="sleek"]:not([data-theme="light"]) { ... } }` and
@@ -192,6 +193,7 @@ utility selectors still in the look files, and replace those when you next touch
 | Org chart | `ft-orgchart` on the frame that scrolls sideways, `ft-orgchart__item` on each treeitem (it holds the person's box and, nested, their team), `ft-orgnode` (+ `--person / --planned / --contractor / --active`) on the box, `ft-orgnode__toggle` on the box's "N below" strip, `ft-orgchart__link` on every connector line (`border-t` bars, `border-l` stems). The focus ring sits on the focused box (`src/styles.css`), never around a whole team |
 | Pipeline | `ft-board` (board scroller), `ft-board__col`, `ft-boardcard` (+ `--selected`), `ft-boardcard__next` (+ `--overdue`); List view: `ft-boardlist` (the region), `ft-boardlist__rows` (one stage's cards), `ft-boardcard--row` (a card shown as a list row) |
 | Candidate | `ft-stepper`, `ft-stepper__step` (+ `--current / --done`); sections inside the candidate panel (SubPanel: Interviews and scorecards, Offer, Background check, Contingencies; and the Next step box): `ft-subpanel`, `ft-subpanel__head`, `ft-subpanel__icon`, `ft-subpanel__title`, `ft-subpanel__subtitle`, `ft-subpanel__actions` |
+| New Home layout | `ft-newhome`, `ft-dofirst`, `ft-dofirst__item` (+ `--first`), `ft-homecard` (+ `--compliance / --hiring / --people / --comp`), `ft-homerow`, `ft-homecal`, `ft-homechip` and `ft-homeswatch` (same four modifiers) |
 | Inbox | `ft-inboxrow` (+ `--bad` on overdue legal rows, which draw the red marker) |
 | Lists and marks | `ft-navlist`, `ft-navlist__item` (+ `--on`) (interview kits); `ft-checkmark` (+ `--done / --open / --na`) (checklist task marks, background check step numbers); `ft-why` (a checklist task's "Why this matters" toggle) |
 | Tables and tiles | `ft-matrix` (debrief and training cross tables); `ft-datetile` (+ `--bad / --warn`), `ft-datetile__weekday`, `ft-datetile__day` (compliance calendar); the calendar's Course and Source pills carry `ft-cite-link` / `ft-cite`; SOC 2 gap rows `ft-row--gap` |

@@ -24,8 +24,10 @@ import { WhosOutStrip } from '@/features/timeoff'
 import { addDays, type ISODate, today } from '@/lib/dates'
 import { plural } from '@/lib/format'
 import { useDB } from '@/store/db'
+import { usePrefs } from '@/store/prefs'
 import { cx, EmptyState, Icon, PageHeader, Panel } from '@/ui'
 import { InboxView } from './Inbox'
+import { NewHome } from './NewHome'
 import { FirstHireKitPanel, GrowthPanel, ThisWeekPanel } from './panels'
 
 /** One block in the two-column layout; `order` sets its place in the single column. */
@@ -108,6 +110,9 @@ function AdminHome({ viewer }: { viewer: Viewer }) {
   const noJobsYet = db.jobs.length === 0
   // Headcount 1 with a first hire on the way: the kit stays, and their pre-start checklist shows too.
   const incoming = kit && !solo
+  const layout = usePrefs((s) => s.homeLayout)
+  // The first hire kit keeps its own page: the new layout is for a company that already has a team.
+  if (layout === 'new' && !kit) return <NewHome items={items} date={date} viewer={viewer} />
   return (
     <>
       <PageHeader

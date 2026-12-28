@@ -7,7 +7,7 @@ import { copyText, downloadFile } from '@/lib/files'
 import { plural } from '@/lib/format'
 import { companyStem } from '@/store/backup'
 import { sampleIsCurrent, useDB } from '@/store/db'
-import { type TextScale, type Theme, usePrefs } from '@/store/prefs'
+import { type HomeLayout, type TextScale, type Theme, usePrefs } from '@/store/prefs'
 import {
   describeRecord,
   detectHostContext,
@@ -152,12 +152,13 @@ function DisplayMenu() {
   const p = usePrefs()
   const fixedPalette = !LOOKS[p.look].supportsDark
   const themeHintId = `theme-hint-${useId().replace(/:/g, '')}`
+  const homeHintId = `home-hint-${useId().replace(/:/g, '')}`
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        title="Display: look, text size, theme, motion, shortcuts"
+        title="Display: look, Home layout, text size, theme, motion, shortcuts"
         className="ft-iconbtn ft-iconbtn--ghost inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-3 hover:bg-surface-2 hover:text-ink"
       >
         <Icon name="monitor" size={19} />
@@ -168,6 +169,22 @@ function DisplayMenu() {
           <div>
             <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Look</div>
             <LookPicker />
+          </div>
+          <div>
+            <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Home layout</div>
+            <Segmented<HomeLayout>
+              label="Home layout"
+              value={p.homeLayout}
+              onChange={p.setHomeLayout}
+              describedBy={homeHintId}
+              options={[
+                { value: 'current', label: 'Current' },
+                { value: 'new', label: 'New' },
+              ]}
+            />
+            <p id={homeHintId} className="mt-1.5 text-[12.5px] text-ink-3">
+              New is a trial of Admin's Home: what to do first, four sections and a calendar.
+            </p>
           </div>
           <div>
             <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Text size</div>

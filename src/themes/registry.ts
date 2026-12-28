@@ -75,6 +75,12 @@ export const LOOKS: Record<LookId, LookInfo> = {
     blurb: 'Soft pastel swirls behind plain, readable panels.',
     supportsDark: false,
   },
+  bento: {
+    id: 'bento',
+    name: 'Bento',
+    blurb: 'Flat green, lime, peach and blue blocks, one color per section.',
+    supportsDark: false,
+  },
 }
 
 /** Looks in display order. */
