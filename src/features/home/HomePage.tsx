@@ -8,8 +8,7 @@
 // The two columns respond to the page's own width (a container query), not the viewport: the Display
 // menu's text size zooms the page, so at 150% a 1280px window lays out like an 853px one.
 import type { ReactNode } from 'react'
-import { useEffect, useMemo, useState } from 'react'
-import { revealHomeCalendar } from '@/app/homeCalendar'
+import { useMemo, useState } from 'react'
 import type { PageProps } from '@/app/routes'
 import { links } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
@@ -244,15 +243,8 @@ function ManagerHome({ viewer }: { viewer: Viewer }) {
   )
 }
 
-export function HomePage({ route }: PageProps) {
+export function HomePage(_: PageProps) {
   const viewer = useViewer()
-  const toCalendar = route.segments[1] === 'calendar'
-  useEffect(() => {
-    // After the app's own scroll to the top of a new page (App.tsx).
-    if (!toCalendar) return
-    const t = setTimeout(revealHomeCalendar, 30)
-    return () => clearTimeout(t)
-  }, [toCalendar])
   if (viewer.role === 'employee') {
     return (
       <EmptyState

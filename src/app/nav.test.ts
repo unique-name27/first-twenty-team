@@ -23,6 +23,7 @@ describe('the current nav item', () => {
   it("is none on an invite link's page, which belongs to no section", () => {
     expect(activeNavKey('invite', admin)).toBeNull()
     expect(activeNavKey('invite', employee)).toBeNull()
+    expect(activeNavKey('calendar', admin)).toBeNull()
   })
 })
 

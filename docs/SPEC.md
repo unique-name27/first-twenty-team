@@ -143,7 +143,14 @@ One top bar on every page: the company name, the work areas as tabs (Home, Hirin
 
 - + New (N): candidate, job, person, contractor, time off
 - Search and command palette (/ or Ctrl+K)
-- Calendar: jumps to the calendar on Home
+- Calendar: opens the Calendar page (`#calendar`), for every role
+
+Calendar (`#calendar`, `#calendar.team`, `#calendar.list`)
+- One page for everything with a date: time off, holidays, starts, interviews and offers, deadlines, payroll, tasks, anniversaries and vesting. Colored by section, the same as Home, with filters that apply to every view
+- Month (default): time off as bars across the days, up to three other items in a day, then '+N more'. The chosen day is listed in full beside it, below it on a phone
+- Team: a row per person, grouped by team, a column per day, company dates on top and a count of people out. One week at a time on a phone
+- List: the days with something on, from the chosen day, grouped by week, with a small month to jump by
+- Who sees what: each role sees only what its own pages show (Admin: everything; Hiring manager and Employee: no payroll, no tasks). It never gives a reason for leave or sick time, and a leave notice, harassment training, I-9 reverification or exit deadline shows without a name. An upcoming last day reads '1 person leaving', for Admin only
 - Ask the assistant (H)
 - Account menu, under the profile button: Me, Settings, Display options (look, text size 100 to 150%, light or dark, pay blur, reduced motion, shortcuts on or off), keyboard shortcuts, the backup age (amber after 7 days) and the Viewing as switch with its person picker
 - The 'Preview, not security' banner in every non-admin view

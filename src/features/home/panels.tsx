@@ -1,5 +1,4 @@
 // Home blocks owned by this feature: Headcount vs plan, This week, First hire kit.
-import { HOME_CALENDAR_ID } from '@/app/homeCalendar'
 import { useMemo, useState } from 'react'
 import { links } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
@@ -148,7 +147,7 @@ export function ThisWeekPanel({ viewer, title = 'This week', showWhosOut = true 
   const end = view.days.length ? view.days[view.days.length - 1].date : date
   const busy = view.days.filter((d) => d.events.length)
   return (
-    <Panel title={title} subtitle={`${dayText(date)} to ${dayText(end)}`} icon="calendar" id={HOME_CALENDAR_ID}>
+    <Panel title={title} subtitle={`${dayText(date)} to ${dayText(end)}`} icon="calendar">
       {showWhosOut && (
         <div className="mb-3">
           <h3 className="eyebrow mb-1">Who's out</h3>

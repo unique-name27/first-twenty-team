@@ -33,7 +33,7 @@ src/
   store/      db.ts (the one store: useDB, mutate, undo, persistence), prefs.ts (per-device prefs)
   themes/     looks (visual skins): registry.ts, one <id>.css per look, optional <id>/decor.tsx, fonts.ts
   data/       law.ts (verified 2026 constants), defaults.ts, blank.ts (solo-founder start), seed/ (sample)
-  features/   one folder per section: home, hiring, people, timeoff (panels), comp, compliance, me, settings;
+  features/   one folder per section: home, calendar, hiring, people, timeoff (panels), comp, compliance, me, settings;
               assistant (the Ask sheet, header button and its own Markdown renderer; no route)
   sync/       optional server sync engine (no UI): collections.ts (shared with the server), diff, outbox,
               API client, status store, the assistant's client (assistant.ts, sse.ts). Public API in index.ts.
@@ -209,7 +209,8 @@ Pure logic in `src/domain/**` gets unit tests next to it (`*.test.ts`). Use fixe
 
 | Route | Page | Owner |
 |---|---|---|
-| `#home` | Home (Do first, four sections, calendar; First hire kit at headcount 1; the Hiring manager inbox). `#home.calendar` scrolls to the calendar. Employees land on Me instead. | features/home (+ `src/domain/inbox.ts`) |
+| `#home` | Home (Do first, four sections, calendar; First hire kit at headcount 1; the Hiring manager inbox). Employees land on Me instead. | features/home (+ `src/domain/inbox.ts`) |
+| `#calendar[.team\|.list]` | Calendar: Month (default), Team or List. Any role (no section); each role gets only the dates it may see (`logic.ts`) | features/calendar |
 | `#hiring[.jobs\|.candidates\|.offers\|.kits]` | Hiring tabs. `#hiring.add[.<jobId>]` opens quick add; `#hiring.new-job[.<planSlotId>]` opens the new job sheet. Synced with a server that serves careers pages, the header links to the company's page (`useServerAccount` from `@/sync`). | features/hiring |
 | `#job.<id>[.board\|.list\|.sweep\|.edit\|.posting]` | Job pipeline (list default under 768px), Sweep mode, edit, posting text (`.edit.posting` edits, then returns to the posting) | features/hiring |
 | `#candidate.<id>[.offer.<applicationId>]` | Candidate profile; `.offer.<applicationId>` (`links.candidateOffer`) puts focus on that application's offer next action | features/hiring |

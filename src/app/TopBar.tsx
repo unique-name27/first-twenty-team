@@ -5,7 +5,7 @@
 //
 // The account menu holds what people need now and then: Me, Settings, Display, shortcuts, the backup age
 // and Viewing as.
-import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { employeeModeAvailable, hiringManagerModeAvailable, pickablePeople } from '@/domain/access'
 import { fullName } from '@/domain/people'
 import type { Role } from '@/domain/types'
@@ -17,28 +17,11 @@ import { isServedPage, useSyncStatus } from '@/sync'
 import { Avatar, cx, Icon, type IconName, rovingKeyDown, rovingTabIndex, useEscape } from '@/ui'
 import { useDevNav, useDevPage } from './devSlots'
 import { DisplayDialog, NewMenu, openPalette, ShortcutDialog, SyncChip, UndoButton, useBackupAge, useServerHere } from './Header'
-import { revealHomeCalendar } from './homeCalendar'
 import { activeNavKey, mainNav } from './nav'
 import { links, useRoute } from './router'
 import { useViewer } from './useViewer'
 
 const iconButton = 'ft-iconbtn ft-iconbtn--ghost inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink'
-
-/**
- * True while the lg layout applies. It asks the page itself (an element only shown at lg), because the
- * breakpoints follow the zoomed layout width (styles.css), which media queries cannot see.
- */
-export function useWide(probe: RefObject<HTMLElement | null>): boolean {
-  const [wide, setWide] = useState(true)
-  useLayoutEffect(() => {
-    const read = () => setWide(!!probe.current && getComputedStyle(probe.current).display !== 'none')
-    read()
-    const seen = new ResizeObserver(read)
-    seen.observe(document.body)
-    return () => seen.disconnect()
-  }, [probe])
-  return wide
-}
 
 /** The company name and logo, linking Home. */
 export function Brand({ meta, narrow }: { /** Show the stage and city under the name. */ meta?: boolean; narrow?: boolean }) {
@@ -108,18 +91,9 @@ export function SearchIconButton() {
 }
 
 function CalendarButton() {
-  const viewer = useViewer()
-  // Employees land on Me, which has their own dates.
-  if (viewer.role === 'employee') return null
+  const on = useRoute().view === 'calendar'
   return (
-    <a
-      href={links.homeCalendar()}
-      // Already there: the address does not change, so scroll to it again.
-      onClick={() => window.location.hash === links.homeCalendar() && revealHomeCalendar()}
-      aria-label="Calendar"
-      title="Calendar"
-      className={iconButton}
-    >
+    <a href={links.calendar()} aria-label="Calendar" aria-current={on ? 'page' : undefined} title="Calendar" className={cx(iconButton, on && 'ft-iconbtn--on bg-accent-soft text-accent-soft-ink')}>
       <Icon name="calendar" size={20} />
     </a>
   )

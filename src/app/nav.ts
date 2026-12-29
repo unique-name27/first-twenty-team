@@ -39,8 +39,8 @@ export function mainNav(viewer: Viewer): NavItem[] {
   return visibleNav(viewer).filter((n) => n.key !== 'settings' && (n.key !== 'me' || viewer.role === 'employee'))
 }
 
-/** Route views that belong to no section, so no nav item is current on them (an invite link's page). */
-const NO_SECTION = new Set(['invite'])
+/** Route views that belong to no section, so no nav item is current on them (the calendar, an invite link's page). */
+const NO_SECTION = new Set(['invite', 'calendar'])
 
 /** The nav item that is the current page, or null on a page of no section. Unknown views count as Home. */
 export function activeNavKey(view: string, viewer: Viewer): string | null {

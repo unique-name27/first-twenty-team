@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { headcountOn, incomingOn } from '@/domain/people'
 import { plural } from '@/lib/format'
+import { useShown } from '@/lib/useShown'
 import { useDB } from '@/store/db'
 import { usePrefs } from '@/store/prefs'
 import { LOOKS } from '@/themes/registry'
@@ -22,7 +23,7 @@ import {
 import { useDevBanner, useDevPage } from './devSlots'
 import { activeNavKey, mainNav } from './nav'
 import { links, useRoute } from './router'
-import { AccountMenu, Brand, NarrowTools, SearchIconButton, useWide, WideTopBar } from './TopBar'
+import { AccountMenu, Brand, NarrowTools, SearchIconButton, WideTopBar } from './TopBar'
 import { useViewer } from './useViewer'
 
 function HeadcountBlock({ compact }: { compact?: boolean }) {
@@ -163,7 +164,7 @@ function MenuPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
 export function Shell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const probe = useRef<HTMLSpanElement>(null)
-  const wide = useWide(probe)
+  const wide = useShown(probe)
   const route = useRoute()
   const db = useDB((s) => s.db)
   const look = usePrefs((s) => s.look)
@@ -187,7 +188,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="ft-app flex min-h-full flex-col">
-      {/* Shown at lg and up only: how useWide knows which bar to mount. */}
+      {/* Shown at lg and up only: how useShown knows which bar to mount. */}
       <span ref={probe} aria-hidden className="hidden lg:block" />
       {wide ? (
         <WideTopBar />

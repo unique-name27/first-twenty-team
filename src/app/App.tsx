@@ -126,6 +126,7 @@ const SECTION_TITLES: Record<string, string> = {
   people: 'People',
   comp: 'Compensation',
   compliance: 'Compliance',
+  calendar: 'Calendar',
   me: 'Me',
   settings: 'Settings',
   invite: 'Join a company',

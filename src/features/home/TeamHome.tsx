@@ -4,7 +4,6 @@
 //
 // It responds to the page's own width (container queries), not the viewport.
 import { type ReactNode, useId, useMemo, useState } from 'react'
-import { HOME_CALENDAR_ID } from '@/app/homeCalendar'
 import { links } from '@/app/router'
 import type { InboxItem } from '@/domain/inbox'
 import type { Viewer } from '@/domain/types'
@@ -26,6 +25,7 @@ import {
   transitions,
 } from './board'
 import { type CopyFallback, CopyFallbackModal, InboxView, runAction } from './Inbox'
+import { Swatch } from './Swatch'
 
 const SECTIONS: Record<BoardSection, { title: string; icon: IconName; href: string }> = {
   compliance: { title: 'Compliance', icon: 'shield-check', href: links.compliance() },
@@ -311,23 +311,19 @@ function CompBody({ rows, items, tools, date }: { rows: BoardRow[]; items: Inbox
   )
 }
 
-const SWATCH: Record<BoardSection, string> = { compliance: 'bg-[var(--cat-4)]', hiring: 'bg-[var(--cat-1)]', people: 'bg-[var(--cat-2)]', comp: 'bg-[var(--cat-3)]' }
-
-function Swatch({ section }: { section: BoardSection }) {
-  return <span aria-hidden className={cx('ft-homeswatch', `ft-homeswatch--${section}`, SWATCH[section], 'inline-block h-3 w-3 shrink-0 rounded-sm')} />
-}
-
 const DAY_CAP = 3
 
 function CalendarCard({ calendar, date }: { calendar: BoardCalendar; date: ISODate }) {
-  const headId = HOME_CALENDAR_ID
+  const headId = useId()
   const [more, setMore] = useState<Record<string, boolean>>({})
   return (
     <section aria-labelledby={headId} className="ft-panel ft-homecal rounded-2xl border border-line bg-surface">
       <div className="p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
           <h2 id={headId} className="text-[21px] leading-tight font-bold text-ink">
-            Calendar
+            <a href={links.calendar()} className="hover:underline">
+              Calendar
+            </a>
           </h2>
           <ul aria-label="Colors" className="flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-ink-2">
             {(Object.keys(SECTIONS) as BoardSection[]).map((s) => (
@@ -396,7 +392,12 @@ function CalendarCard({ calendar, date }: { calendar: BoardCalendar; date: ISODa
             })}
           </ol>
           <div className="min-w-0">
-            <h3 className="text-[14px] font-bold text-ink">Coming up</h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-[14px] font-bold text-ink">Coming up</h3>
+              <a href={links.calendar()} className="inline-flex min-h-8 items-center text-[13.5px] font-semibold text-ink underline underline-offset-2 hover:no-underline">
+                Open calendar
+              </a>
+            </div>
             {calendar.comingUp.length === 0 ? (
               <Quiet>Nothing on the books yet.</Quiet>
             ) : (
