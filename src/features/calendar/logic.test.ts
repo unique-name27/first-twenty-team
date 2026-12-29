@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { DB, Person, Viewer } from '@/domain/types'
 import { addDays, setClockOverride } from '@/lib/dates'
 import { useDB } from '@/store/db'
-import { type CalendarItem, calendarItems, comingUp, itemsOn, listWeeks, plainDeadline, teamCells, teamGroups, weekBars } from './logic'
+import { type CalendarItem, calendarItems, comingUp, itemsOn, listWeeks, plainDeadline, shortDeadline, teamCells, teamGroups, weekBars } from './logic'
 
 // The sample as seeded, on its own story date (docs/SAMPLE.md).
 const FRI = '2026-10-09'
@@ -54,6 +54,32 @@ describe('what the calendar says', () => {
     expect(new Set(last('admin').map((i) => i.title))).toEqual(new Set(['1 person leaving: last day']))
     expect(last('manager')).toEqual([])
     expect(last('employee')).toEqual([])
+  })
+
+  it('lists a training once, wherever the app also keeps it', () => {
+    const db = sample()
+    // On this day Aisha's security training is both a deadline and a checklist task, and Hannah's training is a deadline twice.
+    const items = calendarItems(db, as(db, 'admin'), '2026-12-01', '2026-12-01', '2026-12-31')
+    expect(items.filter((i) => /security/i.test(i.title)).map((i) => i.title)).toEqual(['Aisha Bello: security awareness due'])
+    expect(items.filter((i) => i.title === 'Required training due')).toHaveLength(1)
+  })
+
+  it('shortens long deadlines for a day cell', () => {
+    expect(shortDeadline('Aisha Bello: security awareness due')).toBe('Aisha: security training')
+    expect(shortDeadline('Form I-9 for every employee: due for Lucas Ferreira')).toBe('Form I-9: Lucas')
+    expect(shortDeadline('Quarterly access review (SOC 2)')).toBe('Access review')
+    expect(shortDeadline('Send the yearly survivors of violence leave notice (send it with the SB 294 notice)')).toBe('Survivors leave notice')
+  })
+
+  it('lists interviews by the clock', () => {
+    const db = structuredClone(sample())
+    const [a, b] = db.interviews
+    // 11:00 AM and 9:30 AM Pacific.
+    a.startsAt = '2026-10-14T18:00:00.000Z'
+    b.startsAt = '2026-10-14T16:30:00.000Z'
+    for (const i of [a, b]) i.status = 'scheduled'
+    const times = calendarItems(db, as(db, 'admin'), FRI, '2026-10-14', '2026-10-14').filter((i) => i.kind === 'interview').map((i) => i.detail?.slice(0, 8))
+    expect(times).toEqual(['9:30 AM ', '11:00 AM'])
   })
 
   it('stays in the range, in date order, with a key for each item', () => {

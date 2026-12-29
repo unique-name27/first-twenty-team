@@ -58,6 +58,28 @@ export function plainDeadline(text: string): string {
   return text
 }
 
+/** A deadline in a few words, for a day cell. The full title is in the day's own list. */
+export function shortDeadline(text: string): string {
+  if (/survivors/i.test(text)) return 'Survivors leave notice'
+  if (/law changes/i.test(text)) return 'Review law changes'
+  const security = /^(\S+).*: security awareness/i.exec(text)
+  if (security) return `${security[1]}: security training`
+  const [rule, who] = text.split(': due for ')
+  if (who) return `${rule.replace(/ for every employee.*| and .*| at hire.*/, '')}: ${who.split(' ')[0]}`
+  return text
+    .replace(/^Required training/, 'Training')
+    .replace(/^Quarterly access/, 'Access')
+    .replace(/ paperwork/, ' papers')
+    .replace(/ \([^)]*\)$/, '')
+}
+
+/** Which training a deadline or a task is about, so one training kept in two places shows once. */
+function trainingOf(text: string): 'harassment' | 'security' | 'wvpp' | null {
+  if (/harassment/i.test(text)) return 'harassment'
+  if (/security.awareness/i.test(text)) return 'security'
+  return /workplace violence|wvpp/i.test(text) ? 'wvpp' : null
+}
+
 function nameShort(p: Person): string {
   return p.preferredName || p.firstName
 }
@@ -101,9 +123,16 @@ export function calendarItems(db: DB, viewer: Viewer, date: ISODate, from: ISODa
   const add = (i: Omit<CalendarItem, 'to'>) => out.push({ ...i, to: i.from })
   const admin = viewer.role === 'admin'
 
-  for (const e of weekEvents(db, viewer, from, to)) {
+  const events = weekEvents(db, viewer, from, to)
+  const clock = new Map<string, string>()
+  // Each person's own training deadlines. The same training can also be a rule's ('due for <name>') and a checklist task.
+  const covered = new Set(events.flatMap((e) => (e.kind === 'deadline' && e.personId && trainingOf(e.text) ? [`${e.date}|${e.personId}|${trainingOf(e.text)}`] : [])))
+  const isCovered = (day: ISODate, people: ID[], text: string) => people.length > 0 && people.every((id) => covered.has(`${day}|${id}|${trainingOf(text)}`))
+
+  for (const e of events) {
     const p = getPerson(db, e.personId)
     const base = { key: `${e.kind}-${e.date}-${e.personId ?? ''}-${e.text}`, from: e.date, href: e.href, personId: e.personId }
+    if (e.at) clock.set(base.key, e.at)
     switch (e.kind) {
       case 'start':
         add({ ...base, kind: 'start', section: 'hiring', title: p ? `${fullName(p)} starts` : e.text, short: p ? `${nameShort(p)} starts` : e.text, detail: p?.title })
@@ -115,9 +144,10 @@ export function calendarItems(db: DB, viewer: Viewer, date: ISODate, from: ISODa
         add({ ...base, kind: 'interview', section: 'hiring', title: e.text, short: 'Offer expires' })
         break
       case 'deadline': {
+        const named = db.people.filter((q) => e.text.includes(fullName(q))).map((q) => q.id)
+        if (!e.personId && isCovered(e.date, named, e.text)) break
         const text = plainDeadline(e.text)
-        const [rule, who] = text.split(': due for ')
-        add({ ...base, kind: 'deadline', section: 'compliance', title: text, short: who ? `${rule.replace(/ for every employee.*| and .*| at hire.*/, '')}: ${who.split(' ')[0]}` : text.replace(/^Required training/, 'Training').replace(/ paperwork/, ' papers'), statutory: e.statutory })
+        add({ ...base, kind: 'deadline', section: 'compliance', title: text, short: shortDeadline(text), statutory: e.statutory })
         break
       }
       case 'cliff':
@@ -151,7 +181,7 @@ export function calendarItems(db: DB, viewer: Viewer, date: ISODate, from: ISODa
     // Checklist tasks and other inbox work with a date still to come. Legal deadlines are listed above.
     const horizonDays = Math.max(0, Math.round((Date.parse(to) - Date.parse(date)) / 86_400_000))
     const dated = inboxItems(db, viewer, date, { horizonDays }).filter(
-      (i) => !i.statutory && i.dueOn && i.dueOn >= date && i.dueOn >= from && i.dueOn <= to && !['payrun', 'threshold', 'timeoff'].includes(i.kind),
+      (i) => !i.statutory && i.dueOn && i.dueOn >= date && i.dueOn >= from && i.dueOn <= to && !['payrun', 'threshold', 'timeoff'].includes(i.kind) && !(i.refs.trainingKind && i.refs.personId && isCovered(i.dueOn, [i.refs.personId], i.refs.trainingKind)),
     )
     for (const row of boardRows(db, dated, date)) {
       const [item] = row.items
@@ -160,7 +190,9 @@ export function calendarItems(db: DB, viewer: Viewer, date: ISODate, from: ISODa
   }
 
   const order = KINDS.map((k) => k.kind)
-  return out.sort((a, b) => a.from.localeCompare(b.from) || order.indexOf(a.kind) - order.indexOf(b.kind) || (a.detail ?? '').localeCompare(b.detail ?? '') || a.title.localeCompare(b.title))
+  // Interviews go by the clock, not by how their time is written ('11:00 AM' sorts before '9:30 AM').
+  const at = (i: CalendarItem) => clock.get(i.key) ?? ''
+  return out.sort((a, b) => a.from.localeCompare(b.from) || order.indexOf(a.kind) - order.indexOf(b.kind) || at(a).localeCompare(at(b)) || a.title.localeCompare(b.title))
 }
 
 /** What is on for one day. Nobody is "out" on a weekend or a company holiday. */

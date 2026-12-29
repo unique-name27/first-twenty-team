@@ -124,7 +124,7 @@ export function MonthView({ items, next, weeks, month, active, onPick, date, hol
                           >
                             {Number(d.slice(8, 10))}
                           </span>
-                          {holiday && <span className="truncate text-[12px] font-semibold text-ink-2 max-md:hidden">{holiday}</span>}
+                          {holiday && <span className="line-clamp-2 text-[12px] leading-[14px] font-semibold text-ink-2 max-md:hidden">{holiday}</span>}
                         </div>
                         <div className="md:hidden" style={{ height: lanes * 6 }} />
                         <div className="max-md:hidden" style={{ height: lanes * 25 }} />
@@ -135,9 +135,9 @@ export function MonthView({ items, next, weeks, month, active, onPick, date, hol
                         </div>
                         <ul className="flex flex-col gap-0.5 max-md:hidden">
                           {shown.map((i) => (
-                            <li key={i.key} className={cx('ft-homechip', i.section && `ft-homechip--${i.section}`, 'flex items-center gap-1.5 rounded-md bg-surface-2 px-1.5 py-0.5')}>
-                              <Swatch section={i.section} className="!h-2 !w-2" />
-                              <span className="truncate text-[12.5px] leading-[18px] font-semibold text-ink">{i.short}</span>
+                            <li key={i.key} className={cx('ft-homechip', i.section && `ft-homechip--${i.section}`, 'flex items-start gap-1.5 rounded-md bg-surface-2 px-1.5 py-0.5')}>
+                              <Swatch section={i.section} className="mt-[5px] !h-2 !w-2" />
+                              <span className="line-clamp-2 min-w-0 break-words text-[12.5px] leading-[18px] font-semibold text-ink">{i.short}</span>
                             </li>
                           ))}
                           {more > 0 && <li className="px-1.5 text-[12.5px] font-semibold text-ink-2">+{more} more</li>}
