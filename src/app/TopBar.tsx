@@ -90,15 +90,6 @@ export function SearchIconButton() {
   )
 }
 
-function CalendarButton() {
-  const on = useRoute().view === 'calendar'
-  return (
-    <a href={links.calendar()} aria-label="Calendar" aria-current={on ? 'page' : undefined} title="Calendar" className={cx(iconButton, on && 'ft-iconbtn--on bg-accent-soft text-accent-soft-ink')}>
-      <Icon name="calendar" size={20} />
-    </a>
-  )
-}
-
 // ---------------------------------------------------------------------------------------------
 // Account menu
 // ---------------------------------------------------------------------------------------------
@@ -367,7 +358,6 @@ export function WideTopBar() {
           <SyncChip compact className="mr-1 inline-flex" />
           <UndoButton />
           <SearchIconButton />
-          <CalendarButton />
           <AskButton />
           <span className="mr-2 ml-1">
             <NewMenu />
@@ -384,7 +374,6 @@ export function NarrowTools() {
   return (
     <div className="ft-header mb-5 flex items-center justify-end gap-1">
       <UndoButton />
-      <CalendarButton />
       <AskButton />
       <NewMenu />
     </div>

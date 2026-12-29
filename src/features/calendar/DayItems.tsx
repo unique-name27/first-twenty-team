@@ -18,7 +18,7 @@ export function DayItems({ items }: { items: CalendarItem[] }) {
 function ItemLine({ item: i }: { item: CalendarItem }) {
   const body = (
     <>
-      <Swatch section={i.section} className="mt-1.5" />
+      <Swatch section={i.section} holiday={i.kind === 'holiday'} className="mt-1.5" />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] leading-snug font-semibold text-ink">{i.title}</span>
         {i.detail && <span className="block text-[13.5px] text-ink-2">{i.detail}</span>}

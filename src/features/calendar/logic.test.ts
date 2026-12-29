@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { DB, Person, Viewer } from '@/domain/types'
 import { addDays, setClockOverride } from '@/lib/dates'
 import { useDB } from '@/store/db'
-import { type CalendarItem, calendarItems, itemsOn, listWeeks, plainDeadline, teamCells, teamGroups, weekBars } from './logic'
+import { type CalendarItem, calendarItems, comingUp, itemsOn, listWeeks, plainDeadline, teamCells, teamGroups, weekBars } from './logic'
 
 // The sample as seeded, on its own story date (docs/SAMPLE.md).
 const FRI = '2026-10-09'
@@ -68,6 +68,16 @@ describe('what the calendar says', () => {
     expect(itemsOn(items, '2026-10-09', NONE)).toHaveLength(1)
     expect(itemsOn(items, '2026-10-10', NONE)).toHaveLength(0)
     expect(itemsOn(items, '2026-10-12', new Set(['2026-10-12']))).toHaveLength(0)
+  })
+})
+
+describe('coming up', () => {
+  it('starts after the chosen day, leaves out filtered kinds and stops at the limit', () => {
+    const start: CalendarItem = { ...out('s', '2026-10-13', '2026-10-13'), kind: 'start' }
+    const items = [out('now', '2026-10-05', '2026-10-20'), out('a', '2026-10-12', '2026-10-12'), start]
+    expect(comingUp(items, FRI, new Set()).map((i) => i.key)).toEqual(['a', 's'])
+    expect(comingUp(items, FRI, new Set(['timeoff'])).map((i) => i.key)).toEqual(['s'])
+    expect(comingUp(items, FRI, new Set(), 1)).toHaveLength(1)
   })
 })
 

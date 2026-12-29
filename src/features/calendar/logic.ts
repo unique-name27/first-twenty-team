@@ -169,6 +169,11 @@ export function itemsOn(items: CalendarItem[], day: ISODate, holidays: ReadonlyS
   return items.filter((i) => i.from <= day && i.to >= day && !(off && i.kind === 'timeoff'))
 }
 
+/** The next few things to start after a day. Time off already under way is on that day's own list. */
+export function comingUp(items: CalendarItem[], after: ISODate, off: ReadonlySet<CalendarKind>, limit = 6): CalendarItem[] {
+  return items.filter((i) => i.from > after && !off.has(i.kind)).slice(0, limit)
+}
+
 // ---------------------------------------------------------------------------------------------
 // Month: time off as bars across the days
 // ---------------------------------------------------------------------------------------------

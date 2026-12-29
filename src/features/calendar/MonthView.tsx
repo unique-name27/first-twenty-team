@@ -4,14 +4,16 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { monthStart, shiftMonth, weekMonday } from '@/features/timeoff/logic'
 import { Swatch } from '@/features/home/Swatch'
-import { addDays, fmtMonth, type ISODate, isWeekday, parseDate } from '@/lib/dates'
+import { addDays, fmtMonth, fmtShort, type ISODate, isWeekday, parseDate } from '@/lib/dates'
 import { plural } from '@/lib/format'
-import { cx } from '@/ui'
+import { Badge, cx } from '@/ui'
 import { DayItems } from './DayItems'
 import { type CalendarItem, itemsOn, weekBars } from './logic'
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const MAX_LANES = 3
+/** Weekends are narrower than workdays, except on a phone, where every column is needed for a finger. */
+const COLUMNS = 'grid grid-cols-7 md:grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.6fr))]'
 const MAX_ITEMS = 2
 
 export function longDay(d: ISODate): string {
@@ -20,6 +22,8 @@ export function longDay(d: ISODate): string {
 
 type Props = {
   items: CalendarItem[]
+  /** What comes after the chosen day. */
+  next: CalendarItem[]
   weeks: ISODate[][]
   month: ISODate
   active: ISODate
@@ -28,7 +32,7 @@ type Props = {
   holidays: ReadonlyMap<ISODate, string>
 }
 
-export function MonthView({ items, weeks, month, active, onPick, date, holidays }: Props) {
+export function MonthView({ items, next, weeks, month, active, onPick, date, holidays }: Props) {
   const cells = useRef(new Map<ISODate, HTMLDivElement>())
   const moveFocus = useRef(false)
   const off = useMemo(() => new Set(holidays.keys()), [holidays])
@@ -60,10 +64,10 @@ export function MonthView({ items, weeks, month, active, onPick, date, holidays 
   const chosen = itemsOn(items, active, off)
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_270px] xl:grid-cols-[minmax(0,1fr)_320px]">
       <div className="ft-panel ft-calgrid min-w-0 overflow-hidden rounded-2xl border border-line bg-surface">
         <div role="grid" aria-label={`Calendar, ${fmtMonth(month)}`} onKeyDown={onKey}>
-          <div role="row" className="grid grid-cols-7 border-b border-line">
+          <div role="row" className={cx(COLUMNS, 'border-b border-line')}>
             {WEEKDAYS.map((w) => (
               <div key={w} role="columnheader" aria-label={w} className="px-2 py-2 text-[12.5px] font-semibold text-ink-2 max-md:text-center">
                 <span aria-hidden className="md:hidden">
@@ -78,7 +82,7 @@ export function MonthView({ items, weeks, month, active, onPick, date, holidays 
           {weeks.map((week) => {
             const bars = weekBars(items, week)
             return (
-              <div key={week[0]} role="row" className="relative grid grid-cols-7 border-b border-line last:border-b-0">
+              <div key={week[0]} role="row" className={cx(COLUMNS, 'relative border-b border-line last:border-b-0')}>
                 {week.map((d, col) => {
                   const holiday = holidays.get(d)
                   const on = itemsOn(items, d, off)
@@ -106,7 +110,7 @@ export function MonthView({ items, weeks, month, active, onPick, date, holidays 
                       onClick={() => go(d)}
                       className={cx(
                         'ft-calday min-h-16 min-w-0 cursor-pointer border-r border-line p-1 last:border-r-0 md:min-h-[116px] md:p-1.5',
-                        !isWeekday(d) ? 'ft-calday--off bg-surface-2' : holiday ? 'ft-calday--holiday bg-surface-2' : '',
+                        !isWeekday(d) ? 'ft-calday--off bg-surface-2' : holiday ? 'ft-calday--holiday ft-hatch' : '',
                         chosenDay && 'ft-calday--on outline-2 -outline-offset-2 outline-accent',
                       )}
                     >
@@ -162,6 +166,23 @@ export function MonthView({ items, weeks, month, active, onPick, date, holidays 
             {monthStart(active) !== month ? '' : chosen.length ? plural(chosen.length, 'item') : !isWeekday(active) ? 'Weekend, nothing on.' : 'Nothing on this day.'}
           </p>
           <DayItems items={chosen} />
+          {next.length > 0 && (
+            <>
+              <h3 className="mt-5 border-b border-line-strong pb-1.5 text-[15px] font-bold text-ink">Coming up</h3>
+              <ul>
+                {next.map((i) => (
+                  <li key={i.key} className="border-b border-line last:border-b-0">
+                    <button type="button" onClick={() => go(i.from)} className="flex min-h-11 w-full items-start gap-2.5 py-2.5 text-left text-[14px] text-ink hover:underline">
+                      <span className="num w-[52px] shrink-0 font-semibold whitespace-nowrap">{fmtShort(i.from)}</span>
+                      <Swatch section={i.section} holiday={i.kind === 'holiday'} className="mt-1" />
+                      <span className="min-w-0 flex-1">{i.title}</span>
+                      {i.pending && <Badge tone="warn">Pending</Badge>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </section>
     </div>
@@ -169,7 +190,8 @@ export function MonthView({ items, weeks, month, active, onPick, date, holidays 
 }
 
 function BarLine({ bar: b }: { bar: ReturnType<typeof weekBars>[number] }) {
-  const place = { left: `calc(${(b.start / 7) * 100}% + ${b.continuesBefore ? 0 : 4}px)`, width: `calc(${((b.end - b.start + 1) / 7) * 100}% - ${(b.continuesBefore ? 0 : 4) + (b.continuesAfter ? 0 : 5)}px)` }
+  // Placed by grid column, so a bar follows its days whatever their widths.
+  const place = { gridColumn: `${b.start + 1} / ${b.end + 2}`, gridRow: 1, left: b.continuesBefore ? 0 : 4, right: b.continuesAfter ? 0 : 5 }
   const look = cx(
     'ft-calbar ft-homechip ft-homechip--people pointer-events-none absolute border',
     b.item.pending ? 'border-dashed border-warn' : 'border-transparent bg-accent-soft',
@@ -178,7 +200,7 @@ function BarLine({ bar: b }: { bar: ReturnType<typeof weekBars>[number] }) {
   )
   return (
     <>
-      <div aria-hidden className={cx(look, 'ft-calbar--line h-1 md:hidden')} style={{ ...place, top: 34 + b.lane * 6 }} />
+      <div aria-hidden className={cx(look, 'ft-calbar--line h-1 !bg-[var(--cat-2)] md:hidden')} style={{ ...place, top: 34 + b.lane * 6 }} />
       <div aria-hidden className={cx(look, 'flex h-[22px] items-center overflow-hidden px-2 max-md:hidden')} style={{ ...place, top: 34 + b.lane * 25 }}>
         <span className="truncate text-[12.5px] font-semibold text-ink">
           {b.item.short} out{b.item.pending ? ' (pending)' : ''}

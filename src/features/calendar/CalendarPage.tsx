@@ -14,9 +14,12 @@ import { addDays, type ISODate, parseDate, today } from '@/lib/dates'
 import { useDB } from '@/store/db'
 import { Button, cx, Icon, IconButton, PageHeader, Segmented } from '@/ui'
 import { ListView } from './ListView'
-import { calendarItems, type CalendarKind, KINDS } from './logic'
+import { calendarItems, type CalendarKind, comingUp, KINDS } from './logic'
 import { MonthView } from './MonthView'
 import { TeamView } from './TeamView'
+
+/** How far ahead 'Coming up' looks. */
+const AHEAD_DAYS = 60
 
 type View = 'month' | 'team' | 'list'
 
@@ -44,6 +47,8 @@ export function CalendarPage({ route }: PageProps) {
   const all = useMemo(() => calendarItems(db, viewer, date, from, to), [db, viewer, date, from, to])
   const items = useMemo(() => all.filter((i) => !off.has(i.kind)), [all, off])
   const holidays = useMemo(() => new Map(db.holidays.map((h) => [h.date, h.name])), [db.holidays])
+  // What comes after the chosen day, however late in the month it is.
+  const next = useMemo(() => comingUp(calendarItems(db, viewer, date, addDays(active, 1), addDays(active, AHEAD_DAYS)), active, off), [db, viewer, date, active, off])
   // Employees have no deadlines, payroll or tasks to filter.
   const kinds = viewer.role === 'admin' ? KINDS : KINDS.filter((k) => k.kind !== 'deadline' && k.kind !== 'payroll' && k.kind !== 'task')
 
@@ -87,7 +92,7 @@ export function CalendarPage({ route }: PageProps) {
         <div className="flex items-center gap-1">
           <IconButton icon="chevron-left" label={`Previous ${unit}`} variant="secondary" onClick={() => step(-1)} />
           <IconButton icon="chevron-right" label={`Next ${unit}`} variant="secondary" onClick={() => step(1)} />
-          <Button onClick={() => setActive(date)} disabled={active === date}>
+          <Button onClick={() => setActive(date)}>
             Today
           </Button>
         </div>
@@ -110,13 +115,13 @@ export function CalendarPage({ route }: PageProps) {
                 on ? 'ft-calfilter--on border-line-strong bg-surface text-ink' : 'border-dashed border-line-strong text-ink-3',
               )}
             >
-              {on ? <Swatch section={k.section} /> : <Icon name="x" size={13} className="shrink-0" />}
+              {on ? <Swatch section={k.section} holiday={k.kind === 'holiday'} /> : <Icon name="x" size={13} className="shrink-0" />}
               {k.label}
             </button>
           )
         })}
       </div>
-      {view === 'month' && <MonthView items={items} weeks={weeks} month={month} active={active} onPick={setActive} date={date} holidays={holidays} />}
+      {view === 'month' && <MonthView items={items} next={next} weeks={weeks} month={month} active={active} onPick={setActive} date={date} holidays={holidays} />}
       {view === 'team' && (
         <TeamView items={items} date={date} holidays={holidays} days={byWeek ? daysFrom(monday, 7) : daysFrom(month, Number(monthEnd(month).slice(8, 10)))} title={title} />
       )}
