@@ -299,8 +299,9 @@ export function headcountGlance(db: DB, date: ISODate): HeadcountGlance {
 export function payrollGlance(db: DB, items: InboxItem[], date: ISODate): { period: PayPeriod; toRun: boolean } | null {
   const period = nextPayPeriod(db, date)
   if (!period) return null
-  // The inbox knows whether this run is still to do, so the two can never disagree.
-  return { period, toRun: items.some((i) => i.kind === 'payrun') }
+  // The inbox knows whether this run is still to do. Once it is submitted the inbox moves on to the next one,
+  // so the item has to be for this period.
+  return { period, toRun: items.some((i) => i.key === `payrun:${period.start}`) }
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -114,7 +114,11 @@ describe('home board figures', () => {
     const db = sample()
     const items = inboxItems(db, admin(db), FRI)
     const run = payrollGlance(db, items, FRI)
-    expect(run?.toRun).toBe(items.some((i) => i.kind === 'payrun'))
+    expect(run?.toRun).toBe(items.some((i) => i.key === `payrun:${run!.period.start}`))
+    const payrun = (start: string) => [{ ...items[0], kind: 'payrun' as const, key: `payrun:${start}` }]
+    expect(payrollGlance(db, payrun(run!.period.start), FRI)?.toRun).toBe(true)
+    // Submitted, and the inbox is on to a later run: nothing to run before this payday.
+    expect(payrollGlance(db, payrun('2026-10-16'), FRI)?.toRun).toBe(false)
     expect(payrollGlance(db, [], FRI)?.toRun).toBe(false)
     expect(run!.period.cutoff <= run!.period.payday).toBe(true)
   })
