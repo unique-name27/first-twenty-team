@@ -18,6 +18,7 @@ import {
   Badge,
   Button,
   buttonClass,
+  Callout,
   ChipGroup,
   ChipMulti,
   type Column,
@@ -43,6 +44,7 @@ import {
   compareJobs,
   filterCandidateRows,
   jobAgeText,
+  jobsAttention,
   type JobRowData,
   jobRowData,
   plannedRows,
@@ -50,7 +52,7 @@ import {
   visibleCandidateIds,
 } from './logic'
 import { NewJobSheet } from './NewJobSheet'
-import { AppStatusBadge, JobStatusBadge, MiniFunnel, RequestBadge, SOURCE_LABEL, SourceChip, WRAP_BUTTON } from './parts'
+import { AppStatusBadge, JobStatusBadge, RequestBadge, SOURCE_LABEL, SourceChip, WRAP_BUTTON } from './parts'
 import { QuickAddSheet } from './QuickAddSheet'
 
 type Tab = 'jobs' | 'candidates' | 'offers' | 'kits'
@@ -75,7 +77,6 @@ export function HiringPage({ route }: PageProps) {
     <>
       <PageHeader
         title="Hiring"
-        subtitle="Every job and every candidate, each with a next step so nobody is dropped."
         actions={
           <>
             <Button variant="primary" icon="user-plus" onClick={() => navigate('hiring', 'add')}>
@@ -149,6 +150,7 @@ function JobsTab() {
   const db = useDB((s) => s.db)
   const viewer = useViewer()
   const [showDone, setShowDone] = useState(false)
+  const [showMetrics, setShowMetrics] = useState(false)
   const t = today()
   const rows = useMemo(() => {
     const now = nowISO()
@@ -159,6 +161,7 @@ function JobsTab() {
   const live = rows.filter((r) => r.job.status === 'open' || r.job.status === 'draft' || r.job.status === 'on_hold')
   const done = rows.filter((r) => r.job.status === 'filled' || r.job.status === 'closed')
   const planned = plannedRows(db, viewer)
+  const attention = useMemo(() => jobsAttention(live), [live])
   const counts = { open: 0, draft: 0, on_hold: 0 }
   for (const r of live) counts[r.job.status as keyof typeof counts] += 1
 
@@ -178,11 +181,29 @@ function JobsTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Panel
-        title="Jobs"
-        subtitle={live.length ? `${counts.open} open, ${counts.draft} draft, ${counts.on_hold} on hold` : undefined}
-        padded={false}
-      >
+      {(attention.stuck > 0 || attention.nextInterview) && (
+        <Callout tone={attention.stuck > 0 ? 'warn' : 'neutral'} title={attention.stuck > 0 ? `${plural(attention.stuck, 'candidate')} stuck` : 'Next interview'}>
+          {attention.stuck > 0 && (
+            <p>
+              {attention.stuckJobs.map((j, i) => (
+                <span key={j.jobId}>
+                  {i > 0 && ', '}
+                  <a href={links.job(j.jobId, 'sweep')} className="ft-link font-semibold underline">
+                    {j.title} ({j.stuck})
+                  </a>
+                </span>
+              ))}
+            </p>
+          )}
+          {attention.nextInterview && (
+            <p className={attention.stuck > 0 ? 'mt-1' : undefined}>
+              Next interview {fmtShort(attention.nextInterview.interview.startsAt)}, {attention.nextInterview.candidateName}
+            </p>
+          )}
+        </Callout>
+      )}
+      {live.length > 0 && <p className="-mb-3 text-[13.5px] text-ink-3">{`${counts.open} open, ${counts.draft} draft, ${counts.on_hold} on hold`}</p>}
+      <Panel padded={false}>
         {live.length === 0 && planned.length === 0 ? (
           <EmptyState
             icon="briefcase"
@@ -245,7 +266,18 @@ function JobsTab() {
         </div>
       )}
 
-      {viewer.role !== 'employee' && <HiringMetricsPanel />}
+      {viewer.role !== 'employee' && (
+        <div>
+          <Button variant="ghost" icon={showMetrics ? 'chevron-up' : 'chevron-down'} className={WRAP_BUTTON} aria-expanded={showMetrics} onClick={() => setShowMetrics((v) => !v)}>
+            {showMetrics ? 'Hide' : 'Show'} hiring metrics
+          </Button>
+          {showMetrics && (
+            <div className="mt-2">
+              <HiringMetricsPanel />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -259,7 +291,7 @@ function JobRow({ row }: { row: JobRowData }) {
   return (
     // The title link stretches over the whole row (its ::after covers the li), so the row is the hit
     // target; links inside the row sit above it (relative z-10) and keep working.
-    <li className="relative grid grid-cols-1 gap-x-5 gap-y-2 px-5 py-4 hover:bg-surface-2/70 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.1fr)_auto_minmax(0,1.6fr)] md:items-center">
+    <li className="relative grid grid-cols-1 gap-x-5 gap-y-2 px-5 py-4 hover:bg-surface-2/70 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.6fr)] md:items-center">
       <div className="min-w-0">
         <a href={links.job(job.id)} className="font-bold text-ink after:absolute after:inset-0 after:content-[''] hover:text-accent">
           {job.title}
@@ -276,7 +308,17 @@ function JobRow({ row }: { row: JobRowData }) {
         <Avatar name={hm} size={24} />
         <span className="truncate">{hm}</span>
       </div>
-      <div>{row.access === 'full' ? <MiniFunnel steps={row.funnel} /> : <span className="text-[13px] text-ink-3">Your interviews only</span>}</div>
+      <div className="text-[13.5px] text-ink-2">
+        {row.access === 'full' ? (
+          row.funnel[0] && row.funnel[0].total > 0 ? (
+            <span title={row.funnel.map((f) => `${f.name} ${f.total}`).join(', ')}>
+              {row.funnel[0].total} applied, {row.active} active
+            </span>
+          ) : null
+        ) : (
+          <span className="text-[13px] text-ink-3">Your interviews only</span>
+        )}
+      </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
         {age && <span>{age}</span>}
         {row.access === 'full' && job.status !== 'filled' && job.status !== 'closed' && (row.active > 0 || row.stuck > 0) && (
