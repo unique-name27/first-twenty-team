@@ -61,7 +61,7 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.3.2",
+    "vite": "^8.3.7",
     "vite-plugin-singlefile": "^2.3.3",
     "vitest": "^5.0.3"
   }
