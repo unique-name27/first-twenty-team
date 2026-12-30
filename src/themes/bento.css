@@ -1,0 +1,360 @@
+/*
+  Look: Bento, the default. Light and dark (Display menu, Theme).
+  Flat color blocks on a pale sage ground: deep green ink, a lime highlight, and one color per section on
+  Home (lime for Compliance, white for Hiring, peach for People, blue for Compensation).
+
+  The color carries meaning (which section something belongs to) and the section's name always says it
+  too. It keeps to docs/LOOKS.md: no gradients, no shadows except on things that float, no tinted icon
+  circles, and square stamped badges instead of pastel pills. Every ink keeps 4.5:1 on every block.
+
+  Every selector is scoped to [data-look="bento"]: the page's <html> carries it, and so does this look's
+  preview card in the Display menu.
+*/
+
+[data-look="bento"] {
+  /* Look-only palette (not part of the token contract): one block and one marker per section. */
+  --bento-compliance: #e6f4c1;
+  --bento-compliance-line: #bcd27f;
+  --bento-compliance-mark: #a5cc3a;
+  --bento-hiring: #ffffff;
+  --bento-hiring-soft: #d3e8db;
+  --bento-hiring-mark: #5aa57c;
+  --bento-people: #ffd9c7;
+  --bento-people-line: #edb79d;
+  --bento-people-mark: #ee8f64;
+  --bento-comp: #cfe0fb;
+  --bento-comp-line: #a5bfe8;
+  --bento-comp-mark: #5b8fe0;
+  --bento-compliance-track: #cbdf95;
+  --bento-people-ink: #5c3a2b;
+  --bento-comp-ink: #33456a;
+  --bento-comp-strong: #5f7fb4;
+  --bento-comp-accent: #173a78;
+  --bento-comp-accent-hover: #0f2a5a;
+  --bento-comp-accent-ink: #ffffff;
+  --bento-first: #14352a;
+  --bento-first-item: #23493b;
+  --bento-lime: #cdf26f;
+  --bento-button: #ffffff;
+  --bento-tab: #ffffff;
+
+  /* Color. */
+  --paper: #e9eeeb;
+  --surface: #ffffff;
+  --surface-2: #f1f5f3;
+  --surface-3: #dfe6e2;
+  --ink: #14201b;
+  --ink-2: #3f4e47;
+  --ink-3: #52605a;
+  --line: #d3dcd7;
+  --line-strong: #84948c;
+  --control-border: #6d7d75;
+  --accent: #14352a;
+  --accent-hover: #0a211a;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe2;
+  --accent-soft-ink: #14352a;
+  --good: #1d6438;
+  --good-soft: #d3e8db;
+  --warn: #7a4300;
+  --warn-soft: #fbe8c8;
+  --bad: #9c2a10;
+  --bad-soft: #ffdccd;
+  --focus: #1f5fd0;
+  --scrim: rgb(20 32 27 / 0.45);
+  --cat-1: #1f7a4d;
+  --cat-2: #d9541e;
+  --cat-3: #2f6fd0;
+  --cat-4: #a07a00;
+  --cat-5: #a8408f;
+  --cat-6: #0f8a96;
+  color-scheme: light;
+
+  /* Type: Archivo, the grotesk already bundled for Sleek. */
+  --font-display: "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-size-base: 16px;
+  --line-height-base: 1.5;
+  --heading-weight: 650;
+  --heading-transform: none;
+  --heading-tracking: -0.015em;
+  --eyebrow-transform: none;
+  --eyebrow-tracking: 0;
+
+  /* Shape and depth: large soft corners on flat blocks; only menus and sheets cast a shadow. */
+  --r-sm: 5px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 22px;
+  --r-pill: 9999px;
+  --border-w: 1px;
+  --border-w-strong: 2px;
+  /* "0 0 #0000" rather than none, so a ring utility on the same element survives. */
+  --shadow-sm: 0 0 #0000;
+  --shadow: 0 0 #0000;
+  --shadow-lg: 0 8px 22px rgb(20 32 27 / 0.18);
+  --focus-width: 3px;
+  --focus-style: solid;
+  --focus-offset: 2px;
+}
+
+/* Dark: the same blocks, deep instead of bright. The two copies stay identical (OS setting, then Theme). */
+@media (prefers-color-scheme: dark) {
+  [data-look="bento"]:not([data-theme="light"]) {
+    --bento-compliance: #29331a;
+    --bento-compliance-line: #4c5a26;
+    --bento-compliance-mark: #cdf26f;
+    --bento-compliance-track: #46552a;
+    --bento-hiring: #19211d;
+    --bento-hiring-soft: #26523c;
+    --bento-hiring-mark: #86d0a8;
+    --bento-people: #4a2b1e;
+    --bento-people-line: #6d4431;
+    --bento-people-mark: #ffb898;
+    --bento-people-ink: #f0c3ae;
+    --bento-comp: #1c2e4d;
+    --bento-comp-line: #3a5180;
+    --bento-comp-mark: #9dc1ff;
+    --bento-comp-ink: #b8cbee;
+    --bento-comp-strong: #6d8cc0;
+    --bento-comp-accent: #9dc1ff;
+    --bento-comp-accent-hover: #bcd5ff;
+    --bento-comp-accent-ink: #10203c;
+    --bento-first: #16402f;
+    --bento-first-item: #28543f;
+    --bento-lime: #cdf26f;
+    --bento-button: rgb(255 255 255 / 0.14);
+    --bento-tab: #26302b;
+    --paper: #0d1210;
+    --surface: #19211d;
+    --surface-2: #232d28;
+    --surface-3: #33403a;
+    --ink: #eef3f0;
+    --ink-2: #c3cfc8;
+    --ink-3: #a3b1a9;
+    --line: #2f3b35;
+    --line-strong: #6b7a72;
+    --control-border: #7f8f86;
+    --accent: #cdf26f;
+    --accent-hover: #ddf98f;
+    --accent-ink: #14201b;
+    --accent-soft: #26402f;
+    --accent-soft-ink: #dff0e6;
+    --good: #8fd6ad;
+    --good-soft: #1d3c2b;
+    --warn: #ffc56b;
+    --warn-soft: #3d2f12;
+    --bad: #ffab93;
+    --bad-soft: #4c2419;
+    --focus: #9dc1ff;
+    --scrim: rgb(0 0 0 / 0.6);
+    --cat-1: #5fc08c;
+    --cat-2: #ff9466;
+    --cat-3: #7fb0ff;
+    --cat-4: #e0c04a;
+    --cat-5: #e58bd0;
+    --cat-6: #5fcbd6;
+    --shadow-lg: 0 10px 26px rgb(0 0 0 / 0.55);
+    color-scheme: dark;
+  }
+}
+
+[data-look="bento"][data-theme="dark"] {
+  --bento-compliance: #29331a;
+  --bento-compliance-line: #4c5a26;
+  --bento-compliance-mark: #cdf26f;
+  --bento-compliance-track: #46552a;
+  --bento-hiring: #19211d;
+  --bento-hiring-soft: #26523c;
+  --bento-hiring-mark: #86d0a8;
+  --bento-people: #4a2b1e;
+  --bento-people-line: #6d4431;
+  --bento-people-mark: #ffb898;
+  --bento-people-ink: #f0c3ae;
+  --bento-comp: #1c2e4d;
+  --bento-comp-line: #3a5180;
+  --bento-comp-mark: #9dc1ff;
+  --bento-comp-ink: #b8cbee;
+  --bento-comp-strong: #6d8cc0;
+  --bento-comp-accent: #9dc1ff;
+  --bento-comp-accent-hover: #bcd5ff;
+  --bento-comp-accent-ink: #10203c;
+  --bento-first: #16402f;
+  --bento-first-item: #28543f;
+  --bento-lime: #cdf26f;
+  --bento-button: rgb(255 255 255 / 0.14);
+  --bento-tab: #26302b;
+  --paper: #0d1210;
+  --surface: #19211d;
+  --surface-2: #232d28;
+  --surface-3: #33403a;
+  --ink: #eef3f0;
+  --ink-2: #c3cfc8;
+  --ink-3: #a3b1a9;
+  --line: #2f3b35;
+  --line-strong: #6b7a72;
+  --control-border: #7f8f86;
+  --accent: #cdf26f;
+  --accent-hover: #ddf98f;
+  --accent-ink: #14201b;
+  --accent-soft: #26402f;
+  --accent-soft-ink: #dff0e6;
+  --good: #8fd6ad;
+  --good-soft: #1d3c2b;
+  --warn: #ffc56b;
+  --warn-soft: #3d2f12;
+  --bad: #ffab93;
+  --bad-soft: #4c2419;
+  --focus: #9dc1ff;
+  --scrim: rgb(0 0 0 / 0.6);
+  --cat-1: #5fc08c;
+  --cat-2: #ff9466;
+  --cat-3: #7fb0ff;
+  --cat-4: #e0c04a;
+  --cat-5: #e58bd0;
+  --cat-6: #5fcbd6;
+  --shadow-lg: 0 10px 26px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
+html[data-look="bento"] {
+  background: var(--paper);
+}
+
+[data-look="bento"] ::selection {
+  background: var(--bento-first);
+  color: #ffffff;
+}
+
+/* Donut scope: down to (not into) any element that carries another look, such as its preview card. */
+@scope ([data-look="bento"]) to ([data-look]:not([data-look="bento"])) {
+  /* Flat blocks need no outline: the ground shows between them. */
+  :scope[data-look="bento"] .ft-panel {
+    border-color: transparent;
+  }
+
+  /* Buttons are round-ended; badges and counts stay square. */
+  :scope[data-look="bento"] .ft-btn {
+    border-radius: var(--r-pill);
+  }
+
+  :scope[data-look="bento"] .ft-badge,
+  :scope[data-look="bento"] .ft-count,
+  :scope[data-look="bento"] .ft-tab__count {
+    border-radius: var(--r-sm) !important;
+  }
+
+  /* ------------------------------------------------ top bar: the current tab is a raised block */
+
+  :scope[data-look="bento"] .ft-topnav__item {
+    border-radius: var(--r-pill);
+  }
+
+  :scope[data-look="bento"] .ft-topnav__item--on {
+    background: var(--bento-tab);
+    color: var(--ink);
+  }
+
+  :scope[data-look="bento"] .ft-appbar {
+    border-color: transparent;
+  }
+
+  /* ------------------------------------------------ Home: one color per section */
+
+  :scope[data-look="bento"] .ft-homecard--compliance {
+    --line: var(--bento-compliance-line);
+    --surface-3: var(--bento-compliance-track);
+    background: var(--bento-compliance);
+  }
+
+  :scope[data-look="bento"] .ft-homecard--people {
+    --line: var(--bento-people-line);
+    --ink-2: var(--bento-people-ink);
+    background: var(--bento-people);
+  }
+
+  :scope[data-look="bento"] .ft-homecard--comp {
+    --line: var(--bento-comp-line);
+    --line-strong: var(--bento-comp-strong);
+    --ink-2: var(--bento-comp-ink);
+    --accent: var(--bento-comp-accent);
+    --accent-hover: var(--bento-comp-accent-hover);
+    --accent-ink: var(--bento-comp-accent-ink);
+    background: var(--bento-comp);
+  }
+
+  :scope[data-look="bento"] .ft-homecard .ft-btn--secondary {
+    border-color: transparent;
+    background: var(--bento-button);
+  }
+
+  :scope[data-look="bento"] .ft-homecard--hiring .ft-btn--secondary {
+    background: var(--surface-2);
+  }
+
+  /* Do first: the one dark block, with the most urgent item in lime. */
+  :scope[data-look="bento"] .ft-dofirst {
+    --ink: #ffffff;
+    --bad: var(--bento-lime);
+    --focus: #ffffff;
+    background: var(--bento-first);
+    color: #ffffff;
+  }
+
+  :scope[data-look="bento"] .ft-dofirst__item {
+    border-color: transparent;
+    background: var(--bento-first-item);
+  }
+
+  :scope[data-look="bento"] .ft-dofirst__item .ft-btn {
+    border-color: transparent;
+    background: #ffffff;
+    color: #14201b;
+  }
+
+  :scope[data-look="bento"] .ft-dofirst__item--first {
+    --focus: #14201b;
+    background: var(--bento-lime);
+    color: #14201b;
+  }
+
+  :scope[data-look="bento"] .ft-dofirst__item--first .ft-btn {
+    background: #14201b;
+    color: #ffffff;
+  }
+
+  /* Calendar entries wear their section's block color. */
+  :scope[data-look="bento"] .ft-homechip--compliance {
+    background: var(--bento-compliance);
+  }
+
+  :scope[data-look="bento"] .ft-homechip--hiring {
+    background: var(--bento-hiring-soft);
+  }
+
+  :scope[data-look="bento"] .ft-homechip--people {
+    background: var(--bento-people);
+  }
+
+  :scope[data-look="bento"] .ft-homechip--comp {
+    background: var(--bento-comp);
+  }
+
+  :scope[data-look="bento"] .ft-homeswatch--compliance {
+    background: var(--bento-compliance-mark);
+  }
+
+  :scope[data-look="bento"] .ft-homeswatch--hiring {
+    background: var(--bento-hiring-mark);
+  }
+
+  :scope[data-look="bento"] .ft-homeswatch--people {
+    background: var(--bento-people-mark);
+  }
+
+  :scope[data-look="bento"] .ft-homeswatch--comp {
+    background: var(--bento-comp-mark);
+  }
+}

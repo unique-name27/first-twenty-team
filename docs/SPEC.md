@@ -50,15 +50,20 @@ CHANGES TO THE SKETCH: stages become New, Intro call, Technical, Onsite, Offer, 
 
 Tonight's HR work and where the company stands, on one screen. Inbox items carry inline actions, so most sessions never leave Home. Content changes with the Viewing as mode.
 
-- Tonight header (item count and time estimate)
-- Action inbox (Overdue, This week, Coming up; filter Waiting on you or Waiting on them)
-- Next threshold card with headcount ruler and projected date
-- Headcount vs plan step chart since founding
-- This week (starts, interviews, who's out, cliffs and anniversaries, deadlines)
-- Hiring pulse (open jobs, mini funnels, offers out)
-- Onboarding and offboarding in flight
-- People cost and runway (Admin only, blurs with B)
-- First hire kit (replaces the cost, onboarding and hiring blocks while headcount is 1)
+Admin, once the company has a team:
+
+- Header: what is open, how much waits on you, and See everything (the full action inbox: Overdue, This week, Coming up)
+- Do first: overdue legal deadlines, yours before other people's
+- Four sections, each with its own rows from the inbox and a See all: Compliance (new-hire paperwork, what else is due), Hiring (laptops and accounts, candidates, who is joining or leaving), People (pending requests, what else is open, who is out) and Compensation (headcount plan, next payroll, to do)
+- Calendar: two working weeks and what is coming up, colored by section
+
+Two rules for what it shows, because Home is often open on a shared screen:
+
+- No pay or cost figures. Cost and runway are in Compensation, Cost and runway; the next legal threshold is in Compliance, Milestones.
+- No names on private matters (a required harassment training, a leave notice, a contractor's status, someone who is leaving): a count, and a button that opens the record. This is about what a passer-by can read, not access control.
+
+The Hiring manager Home (inbox, their week, hiring pulse, who's out) keeps the Tonight header.
+- First hire kit (with the inbox and the next threshold, while headcount is 1)
 
 ### Hiring (hiring)
 
@@ -132,16 +137,26 @@ Self-service for one person: their own record, requests and tasks. It is the hom
 - My profile (contact info, emergency contacts, SB 294 arrest-notification contact)
 - Open roles (posted ranges, Refer someone)
 
+### Calendar (calendar)
+
+`#calendar`, `#calendar.team`, `#calendar.list`. A tab for every role.
+
+- One page for everything with a date: time off, holidays, starts, interviews and offers, deadlines, payroll, tasks, anniversaries and vesting. Colored by section, the same as Home, with filters that apply to every view
+- Month (default): time off as bars across the days, up to three other items in a day, then '+N more'. The chosen day is listed in full beside it, below it on a phone, with what is coming up next. Company holidays are striped
+- Team: a row per person, grouped by team, a column per day, company dates on top and a count of people out. One week at a time on a phone
+- List: the days with something on, from the chosen day, grouped by week, with a small month to jump by
+- Who sees what: each role sees only what its own pages show (Admin: everything; Hiring manager and Employee: no payroll, no tasks). It never gives a reason for leave or sick time, and a leave notice, harassment training, I-9 reverification or exit deadline shows without a name. An upcoming last day reads '1 person leaving', for Admin only
+
 ### Global header (every view) (header)
 
-The few controls that must be one tap away everywhere.
+One top bar on every page: the company name, the work areas as tabs (Home, Calendar, Hiring, People, Compensation, Compliance), then the tools. On a phone the tabs are in the menu button and the tools sit above the page.
 
 - + New (N): candidate, job, person, contractor, time off
 - Search and command palette (/ or Ctrl+K)
-- Viewing as switch with person picker and the 'Preview, not security' banner
-- Backup-age chip (amber after 7 days)
-- Privacy blur (B)
-- Display menu (text size 100 to 150%, light or dark, reduced motion, shortcuts on or off)
+- Ask the assistant (H)
+- Account menu, under the profile button: Me, Settings, Display options (look, text size 100 to 150%, light or dark, pay blur, reduced motion, shortcuts on or off), keyboard shortcuts, the backup age (amber after 7 days) and the Viewing as switch with its person picker
+- The 'Preview, not security' banner in every non-admin view
+- Privacy blur: B on every page, and a Blur pay button on Compensation
 - ? shortcut sheet with large keycaps, listing the keys the current screen offers (on a job pipeline: A, R, S, Enter and the arrows, still listed once the sheet takes focus from the board)
 - Undo toast that names the change
 
@@ -266,7 +281,9 @@ The few controls that must be one tap away everywhere.
 
 ## Home dashboard
 
-- Tonight header: 'Friday, Oct 9: 13 things, about 25 minutes'. The time estimate is summed from item types. The backup chip, Viewing as switch and blur toggle sit beside it.
+The Admin Home changed in December 2026 (see Navigation, Home): Do first, four sections and a calendar. The blocks below are still computed the same way; the Hiring manager and first hire kit pages use them, and the threshold, plan and cost blocks have their own pages.
+
+- Tonight header: 'Friday, Oct 9: 13 things, about 25 minutes'. The time estimate is summed from item types.
 - Action inbox, in the main column. Sample for Oct 9, 2026, Overdue (red, statutory): 'DE 34 for Jasmine Torres was due Sun Oct 4: confirm your PEO filed it' [Mark filed]; '12 people are at HQ on hybrid days, so a workplace violence prevention plan likely applies: none on file' [Create tasks]. Overdue (amber): 'Ben Carter's laptop is not back (left Sep 18)' [Copy reminder]. This week: 'Lena's CFRA designation notice due Tue Oct 13' [Mark sent]; 'Danielle Brooks offer expires Wed Oct 14' [Copy nudge] [Extend 3 days]; 'Jasmine's security training due Wed Oct 14' [Mark done]; 'Senior full-stack: 3 candidates past SLA in Intro call' [Sweep]; 'Scorecard owed: your technical interview with Diego Morales (Thu Oct 8)' [Fill]; 'Marcus requested Nov 24-25 off' [Approve]; '2 grants awaiting board consent (Jasmine, Ravi)' [Copy consent table]; 'Kevin O'Brien, CPA (contractor) is likely an employee under AB5' [Convert to employee]; 'Ravi starts Mon Oct 26: laptop not ordered' [Done]; 'Handbook v2: 3 acknowledgements missing' [Copy reminder].
 - Next threshold card with the headcount ruler: one dot per employee, hollow dots for offers, ticks at 5, 10, 15 and 20. Copy: 'At 15 employees, CA requires a pay range on every job post (yours already have them) and paid organ and bone marrow donor leave. Federal Title VII, ADA, GINA and PWFA follow once you have 15 for 20 calendar weeks in one year. You have 13. With Ravi (Oct 26) and Danielle if she accepts (Nov 9), you reach 15 on Nov 9, and federal coverage would start around late May 2027.' Expanders: How we counted, and What to do.
 - Headcount vs plan: '13 employees, 3 contractors, 2 advisors. Plan: 16 by Dec 31, 18 by Mar 31, 20 by Jun 30, 2027.' A step chart of W-2 headcount since Feb 3, 2025, solid for actual and dotted for plan. Markers: pre-seed (Jun 2025), seed (Mar 2026), 'Crossed 5 on Sep 2, 2025 when Grace joined', 'Crossed 10 on May 4, 2026 when Marcus joined', and one step down on Sep 18, 2026 (Ben). Faint lines at 5, 15 and 20.
@@ -343,7 +360,7 @@ UPCOMING (faded on the ruler): 25 (school activities leave at one location, reha
 
 ## Viewing as rules
 
-- It is a preview, not security. Every non-admin view shows a persistent banner: 'Preview, not security. Anyone using this browser can switch views.' Switching is one tap in the header, with a person picker, and the choice is remembered per browser. Every change records the actor and the viewing-as mode in Activity. Approvals made in a preview are labeled, for example 'recorded as Lena Park (preview)', so the record stays honest.
+- It is a preview, not security. Every non-admin view shows a persistent banner: 'Preview, not security. Anyone using this browser can switch views.' Switching is in the account menu, with a person picker, and the choice is remembered per browser. Every change records the actor and the viewing-as mode in Activity. Approvals made in a preview are labeled, for example 'recorded as Lena Park (preview)', so the record stays honest.
 - Admin (founder or people ops) sees and can do everything: all six sections plus Me; every person's pay, variable, equity, cost and runway; all candidates, desired pay, notes and offers; scorecards (after submitting their own if they were on the panel); background check status and Fair Chance steps; leave types; Compliance, SOC 2 evidence, Settings and Data. Admin approves offers, requisitions, grants and time off. Only Admin can export, import, reset the sample or start fresh, and only Admin sees the people-cost block on Home.
 - Hiring manager (pick a person) is offered once someone other than the founder has a direct report or is hiring manager on a job; in the sample that is Lena, Tomás and Grace. Nav is Home, Hiring, People and Me. Home shows only their inbox (scorecards they owe, decisions on candidates in their jobs, time off from direct reports, manager-owned onboarding items for their new hires, their team's overdue trainings, their requisition requests), their week and their jobs' pulse. No cost, compliance or threshold card.
 - Hiring manager in Hiring. On jobs where they are hiring manager: the full pipeline, desired pay, and all scorecards once their own is in; they can advance, reject and draft offers inside the band, and drafts route to Admin for approval. On jobs where they are only on the panel: their own interviews and scorecards, with no desired pay, no offer, and no other scorecards until they submit theirs. Background checks show only 'contingencies cleared: yes or no'. Planned rows for their department show title, quarter and status, never loaded cost. They can request a new job, which lands as an approval in Admin's inbox.

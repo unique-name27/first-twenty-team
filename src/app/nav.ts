@@ -1,4 +1,4 @@
-// Primary navigation per docs/SPEC.md: Home, Hiring, People, Compensation, Compliance, Settings, Me.
+// Primary navigation per docs/SPEC.md: Home, Calendar, Hiring, People, Compensation, Compliance, Settings, Me.
 // Visibility depends on the Viewing-as mode (src/domain/access.ts).
 import { canSeeSection, type Section } from '@/domain/access'
 import type { Viewer } from '@/domain/types'
@@ -6,7 +6,8 @@ import type { IconName } from '@/ui'
 import { links } from './router'
 
 export type NavItem = {
-  key: Section
+  /** Its section, or 'calendar': every section's dates, open to every role. */
+  key: Section | 'calendar'
   label: string
   icon: IconName
   href: string
@@ -16,6 +17,7 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   { key: 'home', label: 'Home', icon: 'home', href: links.home(), matches: ['home', ''] },
+  { key: 'calendar', label: 'Calendar', icon: 'calendar', href: links.calendar(), matches: ['calendar'] },
   { key: 'hiring', label: 'Hiring', icon: 'briefcase', href: links.hiring(), matches: ['hiring', 'job', 'candidate'] },
   {
     key: 'people',
@@ -31,7 +33,12 @@ export const NAV: NavItem[] = [
 ]
 
 export function visibleNav(viewer: Viewer): NavItem[] {
-  return NAV.filter((n) => canSeeSection(viewer, n.key))
+  return NAV.filter((n) => n.key === 'calendar' || canSeeSection(viewer, n.key))
+}
+
+/** The work areas shown as tabs. Me and Settings live in the account menu, except where Me is the home page. */
+export function mainNav(viewer: Viewer): NavItem[] {
+  return visibleNav(viewer).filter((n) => n.key !== 'settings' && (n.key !== 'me' || viewer.role === 'employee'))
 }
 
 /** Route views that belong to no section, so no nav item is current on them (an invite link's page). */
@@ -44,7 +51,8 @@ export function activeNavKey(view: string, viewer: Viewer): string | null {
   return NAV.find((n) => n.matches.includes(view))?.key ?? 'home'
 }
 
-/** Which section a route view belongs to (for access checks on direct links). */
+/** Which section a route view belongs to (for access checks on direct links), or null when any role may open it. */
 export function sectionOf(view: string): Section | null {
-  return NAV.find((n) => n.matches.includes(view))?.key ?? null
+  const key = NAV.find((n) => n.matches.includes(view))?.key
+  return !key || key === 'calendar' ? null : key
 }

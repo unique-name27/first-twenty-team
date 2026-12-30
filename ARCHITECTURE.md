@@ -23,7 +23,7 @@ Read this file before changing code. `docs/SPEC.md` holds the product spec (what
 
 ```
 src/
-  app/        shell: App, Shell (rail, top bar), router, nav, routes, CommandPalette, useViewer
+  app/        shell: App, Shell, TopBar (tabs, tools, account menu), router, nav, routes, CommandPalette, useViewer
   ui/         shared UI kit (Button, Badge, Avatar, Field controls, Panel, Sheet, Modal, Tabs, DataTable,
               charts, Tally, Toast). Import from '@/ui'. Add new shared primitives here, not in features.
   lib/        dates (today(), business days, formatting), format (money, pct, plural), id (newId),
@@ -33,7 +33,7 @@ src/
   store/      db.ts (the one store: useDB, mutate, undo, persistence), prefs.ts (per-device prefs)
   themes/     looks (visual skins): registry.ts, one <id>.css per look, optional <id>/decor.tsx, fonts.ts
   data/       law.ts (verified 2026 constants), defaults.ts, blank.ts (solo-founder start), seed/ (sample)
-  features/   one folder per section: home, hiring, people, timeoff (panels), comp, compliance, me, settings;
+  features/   one folder per section: home, calendar, hiring, people, timeoff (panels), comp, compliance, me, settings;
               assistant (the Ask sheet, header button and its own Markdown renderer; no route)
   sync/       optional server sync engine (no UI): collections.ts (shared with the server), diff, outbox,
               API client, status store, the assistant's client (assistant.ts, sse.ts). Public API in index.ts.
@@ -209,7 +209,8 @@ Pure logic in `src/domain/**` gets unit tests next to it (`*.test.ts`). Use fixe
 
 | Route | Page | Owner |
 |---|---|---|
-| `#home` | Home (Tonight header, inbox, threshold card, growth chart, this week, hiring pulse, checklists in flight, people cost; First hire kit at headcount 1). Employees land on Me instead. | features/home (+ `src/domain/inbox.ts`) |
+| `#home` | Home (Do first, four sections, calendar; First hire kit at headcount 1; the Hiring manager inbox). Employees land on Me instead. | features/home (+ `src/domain/inbox.ts`) |
+| `#calendar[.team\|.list]` | Calendar: Month (default), Team or List. Any role (no section); each role gets only the dates it may see (`logic.ts`) | features/calendar |
 | `#hiring[.jobs\|.candidates\|.offers\|.kits]` | Hiring tabs. `#hiring.add[.<jobId>]` opens quick add; `#hiring.new-job[.<planSlotId>]` opens the new job sheet. Synced with a server that serves careers pages, the header links to the company's page (`useServerAccount` from `@/sync`). | features/hiring |
 | `#job.<id>[.board\|.list\|.sweep\|.edit\|.posting]` | Job pipeline (list default under 768px), Sweep mode, edit, posting text (`.edit.posting` edits, then returns to the posting) | features/hiring |
 | `#candidate.<id>[.offer.<applicationId>]` | Candidate profile; `.offer.<applicationId>` (`links.candidateOffer`) puts focus on that application's offer next action | features/hiring |
@@ -232,7 +233,7 @@ from `src/app/router.ts`. The App shell checks section access (`canSeeSection`) 
 Each is exported from the owning feature's `index.tsx` (stubs exist until that feature is built).
 
 - `@/features/timeoff`: `TimeOffTab`, `PersonTimeOffPanel({personId, hideRequest?})`, `RequestTimeOffSheet({open,onClose,personId})`, `WhosOutStrip({from,to})`
-- `@/features/comp`: `PersonJobPayPanel({personId})`, `PersonEquityPanel({personId})`, `ChangeJobSheet({personId,open,onClose})`, `PeopleCostCard()`
+- `@/features/comp`: `PersonJobPayPanel({personId})`, `PersonEquityPanel({personId})`, `ChangeJobSheet({personId,open,onClose})`
 - `@/features/compliance`: `NextThresholdCard()`, `PersonTrainingPanel({personId})`, `ThresholdPreview({startDate, extra?})`
 - `@/features/people`: `PersonChecklistsPanel({personId, onlyMine?})`, `ChecklistsInFlight()`, `OffboardSheet({personId,open,onClose})`
 - `@/features/hiring/offers`: `CandidateOffer({applicationId})`, `CandidateBackground({applicationId})`, `OffersTab()`
@@ -241,9 +242,10 @@ Each is exported from the owning feature's `index.tsx` (stubs exist until that f
 
 ## Shell services
 
-- Global header (`src/app/Header.tsx`): search (Ctrl K or /), + New menu (N), Ask <assistant> (H, `AskButton` from
-  `@/features/assistant`), backup chip, privacy blur (B),
-  Display (look, text size 100-150%, theme for looks with light and dark, reduced motion, single-key shortcuts on/off), shortcut sheet (?).
+- Top bar (`src/app/TopBar.tsx`, pieces in `Header.tsx`): tabs, search (Ctrl K or /), calendar, + New menu (N), Ask <assistant> (H, `AskButton` from
+  `@/features/assistant`), account menu (Me, Settings, Display, shortcut sheet (?), backup age, Viewing as).
+  Display: look, text size 100-150%, theme for looks with light and dark, pay blur (also B), reduced motion, single-key
+  shortcuts on/off. Only one of the wide bar and the phone bar is mounted at a time, so shortcuts register once.
 - Shortcuts: register with `useShortcut(keys, handler, {description, group})` from `src/app/shortcuts.ts`.
   Never add raw keydown listeners for shortcuts. Single keys respect the user's "shortcuts off" setting.
   `enabled: false` turns a key off and takes it off the ? sheet; add `listed: true` for a key that works only

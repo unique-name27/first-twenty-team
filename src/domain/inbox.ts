@@ -409,7 +409,7 @@ function lowerFirst(s: string): string {
 }
 
 /** "Tomas's", "Aisha Bello's" (the house style adds 's to every name). */
-function possessive(name: string): string {
+export function possessive(name: string): string {
   return `${name}'s`
 }
 

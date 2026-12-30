@@ -12,6 +12,7 @@
 @import "./themes/comic.css";
 @import "./themes/trading.css";
 @import "./themes/tiedye.css";
+@import "./themes/bento.css";
 
 /*
   Breakpoints follow the width the layout really has, not the window. Text size (Display menu) zooms
@@ -106,6 +107,8 @@ body,
 */
 html {
   background: var(--paper);
+  /* The top bar stays in place while the page scrolls: jumps to a heading stop below it. */
+  scroll-padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
 }
 
 body {
@@ -291,4 +294,11 @@ body {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
+}
+
+/* A company holiday in the calendar: thin stripes, so it never reads as a weekend. A drawn line, not a
+   gradient (docs/LOOKS.md), in a mid gray that shows on light and dark grounds. */
+.ft-hatch {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2L2-2M0 8L8 0M6 10L10 6' stroke='%23808a85' stroke-opacity='.5'/%3E%3C/svg%3E");
+  background-size: 8px 8px;
 }
