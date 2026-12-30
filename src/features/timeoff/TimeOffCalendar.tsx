@@ -166,7 +166,7 @@ export function TimeOffCalendar() {
                     className={cx(
                       'h-14 cursor-pointer border border-line p-1 align-top sm:h-24 sm:p-1.5',
                       weekend ? 'bg-surface-3/60' : holiday ? 'bg-accent-soft' : 'bg-surface',
-                      !inMonth && 'opacity-55',
+                      !inMonth && 'opacity-90',
                       isActive && 'outline-2 -outline-offset-2 outline-accent',
                     )}
                   >
