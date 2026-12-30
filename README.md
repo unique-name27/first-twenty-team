@@ -103,7 +103,9 @@ confirm with counsel or your PEO.
 
 ## License
 
-Free to use for noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE). Parts made by others keep their own licenses.
+First Twenty is under the [PolyForm Shield License 1.0.0](LICENSE). Anyone may use, change and share it, and a
+company may run it, but nobody may use it to provide a product that competes with it. Parts made by others
+keep their own licenses.
 
 Copies of First Twenty published before this change were released under the Apache License 2.0, and
 those copies stay under it.

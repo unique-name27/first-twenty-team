@@ -25,8 +25,8 @@ On GitHub: your profile menu > Your organizations > New organization > Free. Add
 
 The repo is public from the moment it is created, so finish these first.
 
-1. **Check the license is in place.** First Twenty is free to use for noncommercial purposes under the
-   PolyForm Noncommercial License 1.0.0. The `LICENSE` file and the `"license": "PolyForm-Noncommercial-1.0.0"` field in
+1. **Check the license is in place.** First Twenty is under the PolyForm Shield License 1.0.0:
+   anyone may use, change and share it, but not to provide a product that competes with it. The `LICENSE` file and the `"license": "PolyForm-Shield-1.0.0"` field in
    `package.json` are already in this repo, so the
    snapshot carries them. Confirm both are on the commit you will snapshot.
 2. **Re-run the scan for secrets and personal data** on the commit you will snapshot. From this repo:

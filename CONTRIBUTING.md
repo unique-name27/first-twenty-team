@@ -18,7 +18,8 @@ through [`SECURITY.md`](SECURITY.md), never a public issue or pull request.
 **Outside contributions:** during the eight-week project, people outside the team may open issues. Pull
 requests from outside the team are welcome after week 8.
 
-**License:** First Twenty is free to use for noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+**License:** First Twenty is under the [PolyForm Shield License 1.0.0](LICENSE). Anyone may use, change and
+share it, and a company may run it, but nobody may use it to provide a product that competes with it.
 Parts made by others keep their own licenses. Anything you submit to the project is under the same
 license. Contributions made before this change came in under the Apache License 2.0.
 
