@@ -15,7 +15,7 @@ import type { ID, Offer } from '@/domain/types'
 import { addDays, fmtDay, nowISO, today } from '@/lib/dates'
 import { listJoin, num, plural } from '@/lib/format'
 import { useDB } from '@/store/db'
-import { Badge, Button, EmptyState, Panel, Private } from '@/ui'
+import { Badge, Button, buttonClass, EmptyState, Panel, Private } from '@/ui'
 import { act, MoneyText } from '../interviews/common'
 import { expiryPhrase } from '../interviews/logic'
 import { hireNow, WelcomeBanner } from './HireFlow'
@@ -128,7 +128,8 @@ function OfferRow({ offer, isAdmin: admin, onHire }: { offer: Offer; isAdmin: bo
   if (preview) detail += startPassed ? ` The start date has passed: open the profile to confirm it, then hire.` : ` This hire takes you to ${preview.headcountAfter}.`
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <div className="min-w-0 flex-1">
+      {/* On a phone the buttons go under the words, so neither is squeezed. */}
+      <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
         <div className="flex flex-wrap items-center gap-2">
           <a href={links.candidate(offer.candidateId)} className="-my-2 inline-flex min-h-10 items-center text-[15px] font-bold text-ink hover:text-accent">
             {name}
@@ -172,7 +173,7 @@ function OfferRow({ offer, isAdmin: admin, onHire }: { offer: Offer; isAdmin: bo
         <a
           href={links.candidate(offer.candidateId)}
           data-offer-open={offer.id}
-          className="inline-flex h-11 items-center rounded-lg px-3 text-[14px] font-semibold text-accent hover:bg-accent-soft"
+          className={buttonClass('secondary')}
           aria-label={offer.status === 'approved' ? `Open ${name} to send the approved offer` : startPassed ? `Open ${name} to confirm the start date` : `Open ${name}`}
         >
           Open
