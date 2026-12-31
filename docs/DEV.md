@@ -579,7 +579,7 @@ out of CI until it has been timed (it has never finished on the computers it was
 ### The simulator panel
 
 A development build of the app (`npm run dev` or `npm run stack`) has a simulator at `#sim`: the
-**Simulator (dev)** link under the navigation, in the rail and in the phone menu. It plays a company forward
+**Simulator (dev)** link in the account menu. It plays a company forward
 in fast time, lets you set up situations and change the pace while it plays, and opens the result in the
 real screens. A build never has it, except staging's: `main.tsx` loads `src/dev/sim/register.ts` only behind
 `import.meta.env.DEV` or a build made with `VITE_SIMULATOR=1`, which only `deploy.sh --instance staging` sets

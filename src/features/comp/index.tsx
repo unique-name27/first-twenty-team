@@ -1,7 +1,8 @@
 // Compensation (#comp[.table|.components|.plan|.cost|.payruns[.<period start>]], and under Components
 // .bands|.variable|.benefits|.equity): what we pay, what we've granted, who we hire next, what it costs, and each pay
-// run prepared for the payroll provider. Admin only; the person panels below are reused by People, Me and Home.
+// run prepared for the payroll provider. Admin only; the person panels below are reused by People and Me.
 import type { PageProps } from '@/app/routes'
+import { BlurToggle } from '@/app/BlurToggle'
 import { links } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { boardConsentQueue } from '@/domain/equity'
@@ -37,7 +38,8 @@ export function CompPage({ route }: PageProps) {
     <>
       <PageHeader
         title="Compensation"
-        subtitle="What we pay, what we've granted, who we hire next and what it costs. Press B to blur amounts when sharing your screen."
+        subtitle="What we pay, what we've granted, who we hire next and what it costs."
+        actions={<BlurToggle />}
       />
       <Tabs
         label="Compensation sections"
@@ -78,4 +80,4 @@ export function CompPage({ route }: PageProps) {
   )
 }
 
-export { ChangeJobSheet, PeopleCostCard, PersonEquityPanel, PersonJobPayPanel } from './panels'
+export { ChangeJobSheet, PersonEquityPanel, PersonJobPayPanel } from './panels'

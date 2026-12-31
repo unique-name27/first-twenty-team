@@ -2,21 +2,20 @@
 // canSeePerson: admins see everything; a person sees their own pay, band and equity; managers see
 // their reports' job history and pay band only, never individual pay or equity.
 import { useMemo, useState } from 'react'
-import { links } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { canSeePerson } from '@/domain/access'
 import { cancellationPending, capTableIsPlaceholder, cliffDate, fullyVestedDate, grantsFor, grantSummary, pctOfFullyDiluted, scheduleText, vestedHeld, vestingStop } from '@/domain/equity'
-import { bandFor, bandLabel, compaRatio, compHistoryByLastDay, fullTimeEquivalentBase, peopleCostSummary } from '@/domain/pay'
+import { bandFor, bandLabel, compaRatio, compHistoryByLastDay, fullTimeEquivalentBase } from '@/domain/pay'
 import { canCancelChange, cancelScheduledChange, compReasonLabel } from '@/domain/lifecycle'
 import { fullName, personNameById } from '@/domain/people'
 import type { CompRecord, EquityGrant, ID } from '@/domain/types'
 import { daysBetween, fmtDate, fmtDay, fmtShort, today } from '@/lib/dates'
 import { money, money2, num, pct } from '@/lib/format'
 import { useDB } from '@/store/db'
-import { Badge, Button, Callout, CitationChip, DataTable, EmptyState, focusPageStart, Money, Panel, Private, toast, type Column } from '@/ui'
+import { Badge, Button, Callout, CitationChip, DataTable, EmptyState, focusPageStart, Panel, Private, toast, type Column } from '@/ui'
 import { ChangeJobSheet } from './ChangeJobSheet'
 import { changeParts, cliffCountdown, combinedVesting, overtimeStatusText, REASON_LABEL, variableLabel, vestingMilestones } from './helpers'
-import { BandTrack, MoneyText, VestingChart } from './shared'
+import { BandTrack, VestingChart } from './shared'
 
 export { ChangeJobSheet } from './ChangeJobSheet'
 
@@ -569,45 +568,6 @@ export function PersonEquityPanel({ personId }: { personId: ID }) {
             <span>Not legal or tax advice. The cap table tool is the source of truth.</span>
           </div>
         </div>
-      </div>
-    </Panel>
-  )
-}
-
-// ---------------------------------------------------------------------------------------------
-// Home: people cost
-// ---------------------------------------------------------------------------------------------
-
-/** Admin-only people cost line for Home: run-rate now, with incoming/offers, at plan, runway. */
-export function PeopleCostCard() {
-  const db = useDB((s) => s.db)
-  const viewer = useViewer()
-  const date = today()
-  const s = useMemo(() => peopleCostSummary(db, date), [db, date])
-  if (viewer.role !== 'admin') return null
-  return (
-    <Panel
-      title="People cost"
-      icon="coins"
-      actions={
-        <a href={links.comp('cost')} className="inline-flex min-h-10 items-center gap-1 text-[14px] font-semibold text-accent hover:underline">
-          Cost and runway
-        </a>
-      }
-    >
-      <p className="text-[15px] leading-relaxed text-ink">
-        <MoneyText text={s.text} />
-      </p>
-      <div className="mt-3 grid grid-cols-3 gap-3 border-t border-line pt-3">
-        <Small label="Now">
-          <Money value={s.now.monthly} short suffix="/mo" />
-        </Small>
-        <Small label="With hires and offers">
-          <Money value={s.withOffers.monthly} short suffix="/mo" />
-        </Small>
-        <Small label="At plan">
-          <Money value={s.atPlan.monthly} short suffix="/mo" />
-        </Small>
       </div>
     </Panel>
   )

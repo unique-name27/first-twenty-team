@@ -24,13 +24,15 @@ const PAGES: Array<{
   label: string
   href: string
   keywords: string
-  section: Parameters<typeof canSeeSection>[1]
+  /** Left out for a page every role can open. */
+  section?: Parameters<typeof canSeeSection>[1]
   /** Extra check for tabs a view hides inside a section it can see. */
   show?: (v: Viewer) => boolean
   /** A second line under the label. */
   sub?: () => string | undefined
 }> = [
   { label: 'Home', href: links.home(), keywords: 'inbox tonight dashboard', section: 'home' },
+  { label: 'Calendar', href: links.calendar(), keywords: 'month team list who is out holidays deadlines interviews payday dates' },
   { label: 'Jobs', href: links.hiring('jobs'), keywords: 'hiring requisitions openings pipeline', section: 'hiring' },
   { label: 'Candidates', href: links.hiring('candidates'), keywords: 'hiring applicants talent pool', section: 'hiring' },
   { label: 'Offers', href: links.hiring('offers'), keywords: 'hiring offer letters approvals', section: 'hiring' },
@@ -187,7 +189,7 @@ export function CommandPalette() {
       }
     }
     for (const pg of PAGES) {
-      if (!canSeeSection(viewer, pg.section) || (pg.show && !pg.show(viewer))) continue
+      if ((pg.section && !canSeeSection(viewer, pg.section)) || (pg.show && !pg.show(viewer))) continue
       add({ id: pg.href, label: pg.label, sub: pg.sub?.(), href: pg.href, icon: 'arrow-right', group: 'Pages' }, `${pg.label} ${pg.keywords}`)
     }
     // Server sync, only on a browser connected to a server (searched for: "sync", "server", "push"...).

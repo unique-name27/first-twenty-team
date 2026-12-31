@@ -1,6 +1,7 @@
 // Route table: the first hash segment picks the page. Each feature folder owns its pages.
 // See ARCHITECTURE.md (Routes) for every route and which feature owns it.
 import type { ComponentType } from 'react'
+import { CalendarPage } from '@/features/calendar'
 import { CompPage } from '@/features/comp'
 import { CompliancePage } from '@/features/compliance'
 import { CandidatePage, HiringPage, JobPage } from '@/features/hiring'
@@ -23,6 +24,8 @@ export const ROUTES: Record<string, ComponentType<PageProps>> = {
   contractor: ContractorPage,
   comp: CompPage,
   compliance: CompliancePage,
+  // Every section's dates together: any role, each seeing what they may (src/features/calendar/logic.ts).
+  calendar: CalendarPage,
   me: MePage,
   settings: SettingsPage,
   // An invite link from Settings, Server (#invite.<token>): any role, no section.

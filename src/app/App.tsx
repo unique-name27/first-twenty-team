@@ -14,7 +14,7 @@ import { useShortcut } from './shortcuts'
 import { useViewer } from './useViewer'
 
 /**
- * Keeps one page's render error from blanking the whole app (rail, Viewing as, Undo stay usable).
+ * Keeps one page's render error from blanking the whole app (top bar, Viewing as, Undo stay usable).
  * The caller keys it on the page (view plus record id), so tab switches and route-driven sheets keep
  * the page mounted (focus, filters and scroll survive); any route change clears a shown error.
  */
@@ -76,7 +76,7 @@ function useDisplayPrefs() {
   useEffect(() => {
     // Tailwind sizes are mostly px; zoom keeps every size in proportion at 115-150%. Media queries
     // ignore zoom, so the sm/md/lg breakpoints query the body's width instead (styles.css): at 150%
-    // on a laptop the rail folds into the top bar and rows stack as they would on a narrower window.
+    // on a laptop the tabs fold into a menu and rows stack as they would on a narrower window.
     document.documentElement.style.setProperty('zoom', String(scale))
   }, [scale])
   useEffect(() => {
@@ -126,6 +126,7 @@ const SECTION_TITLES: Record<string, string> = {
   people: 'People',
   comp: 'Compensation',
   compliance: 'Compliance',
+  calendar: 'Calendar',
   me: 'Me',
   settings: 'Settings',
   invite: 'Join a company',
@@ -258,7 +259,7 @@ export function App() {
             as="h1"
             icon="lock"
             title="Not part of this view"
-            body={`In ${viewer.role === 'manager' ? 'Hiring manager' : 'Employee'} view this page is hidden. Switch to Admin under Viewing as to see it.`}
+            body={`In ${viewer.role === 'manager' ? 'Hiring manager' : 'Employee'} view this page is hidden. Switch to Admin under Viewing as in the account menu to see it.`}
             action={
               <a href={viewer.role === 'employee' ? links.me() : links.home()} className="font-bold text-accent underline">
                 Go to {viewer.role === 'employee' ? 'Me' : 'Home'}
