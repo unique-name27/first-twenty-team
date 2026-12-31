@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RENAMED_ROLE_TEMPLATES } from '@/data/roleTemplates'
 import type { DB } from '@/domain/types'
 import { addDays, setClockOverride } from '@/lib/dates'
-import { loadSample, migrate, sampleIsCurrent } from './db'
+import { loadSample, migrate, recordsByToday, sampleIsCurrent } from './db'
 
 afterEach(() => setClockOverride(null))
 
@@ -36,6 +36,27 @@ describe('sampleIsCurrent', () => {
     const db = loadSample()
     expect(sampleIsCurrent({ meta: { ...db.meta, sample: false } })).toBe(false)
     expect(sampleIsCurrent({ meta: { ...db.meta, sampleAnchor: undefined } })).toBe(false)
+  })
+})
+
+describe('sample records', () => {
+  it('are never dated after today, on any weekday', () => {
+    const anchor = loadSample().meta.sampleAnchor as string
+    // Four to six days on, whole weeks put the story up to 3 days ahead.
+    for (const n of [4, 5, 6]) {
+      const day = addDays(anchor, n)
+      setClockOverride(day)
+      const db = loadSample()
+      expect(recordsByToday(db, day)).toEqual(db)
+      expect(db.timeOffRequests.every((r) => r.requestedOn <= day)).toBe(true)
+      expect(db.applications.every((a) => (a.lastContactOn ?? '') <= day)).toBe(true)
+      expect(db.interviews.filter((i) => i.status === 'completed').every((i) => i.startsAt.slice(0, 10) <= addDays(day, 1))).toBe(true)
+    }
+  })
+
+  it('leaves plans and due dates alone', () => {
+    const plan = { dueOn: '2026-12-31', requestedOn: '2026-12-31', status: 'scheduled', startsAt: '2027-01-04T18:00:00.000Z' }
+    expect(recordsByToday(plan, '2026-12-30')).toEqual({ ...plan, requestedOn: '2026-12-30' })
   })
 })
 

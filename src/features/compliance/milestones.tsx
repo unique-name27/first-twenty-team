@@ -372,7 +372,6 @@ function RuleBox({ r, open, onOpen }: { r: RuleResult; open: boolean; onOpen: ()
       onClick={onOpen}
       className={cx(
         'ft-stat ft-rulebox flex min-h-24 w-full scroll-mt-24 flex-col items-start gap-2 rounded-2xl border border-line bg-surface px-4 py-3.5 text-left shadow-card hover:border-line-strong',
-        rule.upcoming && r.state === 'not_yet' && 'opacity-80',
       )}
     >
       <span className="text-[15px] leading-snug font-semibold text-ink">{rule.title}</span>

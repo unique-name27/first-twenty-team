@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { buildSampleDB } from '@/data/seed'
 import { generateChecklist } from '@/domain/checklists/generate'
 import { calendarICS, complianceCalendar, contractors1099, estimatePaidInYear, nextBusinessDay } from './calendar'
 import { addContractor, addMany, addPerson, ledgerlarkLite, makeDB } from './testkit'
@@ -133,6 +134,14 @@ describe('dated obligations', () => {
     expect(items.find((i) => i.id === 'tr-p-aisha-security_awareness-done-2026-10-12')).toMatchObject({ done: true })
     expect(items.some((i) => i.personId === 'p-caleb' && i.title.includes('harassment'))).toBe(false)
     expect(items.filter((i) => i.title.includes('harassment')).every((i) => i.statutory)).toBe(true)
+  })
+
+  it("lists a person's overdue training once, not again under its rule", () => {
+    const db = buildSampleDB()
+    const list = complianceCalendar(db, '2026-08-01', '2026-10-09').filter((i) => !i.done && i.ruleId === 'harassment-training')
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.every((i) => i.kind === 'training')).toBe(true)
+    expect(new Set(list.map((i) => `${i.personId}|${i.date}`)).size).toBe(list.length)
   })
 })
 

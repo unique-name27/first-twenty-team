@@ -11,7 +11,7 @@ import { applyDueHandoffs } from '@/domain/handoff'
 import { expireOffers } from '@/domain/hiring/offers'
 import { applyScheduledChanges } from '@/domain/lifecycle'
 import type { DB } from '@/domain/types'
-import { daysBetween, shiftDatesDeep, today } from '@/lib/dates'
+import { daysBetween, pacificDateOf, shiftDatesDeep, shiftTimestampDays, today } from '@/lib/dates'
 
 export { currentActorId, findById, logActivity, removeById, upsert } from './draft'
 
@@ -53,6 +53,34 @@ function sampleShiftOn(anchor: string, day: string): number {
   return Math.round(daysBetween(anchor, day) / 7) * 7
 }
 
+/** Dates that record something done, so they can never be in the future. */
+const RECORDED = new Set([
+  'at', 'createdOn', 'appliedOn', 'lastContactOn', 'stageEnteredOn', 'closedOn', 'notifiedOn', 'submittedAt', 'icsIssuedOn', 'doneOn',
+  'completedOn', 'decidedOn', 'consentSentOn', 'conditionalOfferOn', 'requestedOn', 'noticeGivenOn',
+])
+
+/**
+ * Whole weeks can put the story up to 3 days ahead of today (Tuesday to Thursday), which dated its latest
+ * records in the future ('Asked tomorrow'). Those move back to today; plans and due dates keep their weekday.
+ */
+export function recordsByToday<T>(value: T, day: string): T {
+  const back = (v: string): string => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v > day ? day : v
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(v)) return v
+    const on = pacificDateOf(v)
+    return on > day ? shiftTimestampDays(v, daysBetween(on, day)) : v
+  }
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk)
+    if (!v || typeof v !== 'object') return v
+    const o = v as Record<string, unknown>
+    // An interview that took place is a record too.
+    const held = o.status === 'completed' && typeof o.startsAt === 'string'
+    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, typeof x === 'string' && (RECORDED.has(k) || (held && k === 'startsAt')) ? back(x) : walk(x)]))
+  }
+  return walk(value) as T
+}
+
 /** Loads the sample company with its dates shifted so "today" in the story is today. */
 export function loadSample(): DB {
   const db = buildSampleDB()
@@ -62,7 +90,9 @@ export function loadSample(): DB {
   if (shift === 0) return db
   // Law, holiday and settings dates stay put; only the company's story moves. Pay periods follow the calendar
   // (the 15th and the last day), so the submitted payrolls are rebuilt for today rather than shifted.
-  const shifted = shiftDatesDeep(db, shift, new Set(['settings', 'lastReviewedOn', 'holidays', 'timeOffPolicies', 'checklistTemplates', 'payRuns']))
+  const moved = shiftDatesDeep(db, shift, new Set(['settings', 'lastReviewedOn', 'holidays', 'timeOffPolicies', 'checklistTemplates', 'payRuns']))
+  const { settings, ...story } = moved
+  const shifted: DB = { ...recordsByToday(story, today()), settings }
   shifted.company = { ...shifted.company, payRuns: samplePayRuns(shifted, today()) }
   shifted.meta = { ...shifted.meta, sampleAnchor: anchor, sampleShiftDays: shift }
   return shifted

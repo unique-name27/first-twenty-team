@@ -370,9 +370,9 @@ function deadlineTitle(db: DB, r: RuleResult): string {
   return `${r.rule.title}: due for ${person ? fullName(person) : plural(people.length, 'person', 'people')}`
 }
 
-function ruleDeadlineItems(db: DB, from: ISODate, to: ISODate): CalendarItem[] {
+function ruleDeadlineItems(db: DB, from: ISODate, to: ISODate, trainings: CalendarItem[]): CalendarItem[] {
   return evaluateAll(db, to)
-    .filter((r) => r.dueOn && r.state !== 'not_applicable' && isWithin(r.dueOn, from, to))
+    .filter((r) => r.dueOn && r.state !== 'not_applicable' && isWithin(r.dueOn, from, to) && !repeatsTraining(r, trainings))
     .map((r) => ({
       id: `rule-${r.rule.id}-${r.dueOn}`,
       date: r.dueOn as ISODate,
@@ -387,12 +387,22 @@ function ruleDeadlineItems(db: DB, from: ISODate, to: ISODate): CalendarItem[] {
     }))
 }
 
+/**
+ * A training rule's deadline that comes from people's overdue tasks repeats those people's own training rows
+ * (trainingItems), so the same training counted twice. It stays when someone it covers has no row of their own.
+ */
+function repeatsTraining(rule: RuleResult, trainings: CalendarItem[]): boolean {
+  const people = (rule.followUps ?? []).filter((f) => f.dueOn === rule.dueOn).map((f) => f.personId)
+  return people.length > 0 && rule.status?.dueOn !== rule.dueOn && people.every((id) => trainings.some((t) => !t.done && t.ruleId === rule.rule.id && t.personId === id && t.date === rule.dueOn))
+}
+
 /** Every compliance date between from and to (inclusive), sorted by date. */
 export function complianceCalendar(db: DB, from: ISODate, to: ISODate): CalendarItem[] {
   const skip = new Set(db.recurring.map((r) => r.ruleId).filter((x): x is string => !!x))
+  const trainings = trainingItems(db, from, to)
   const items = [
     ...recurringItems(db, from, to),
-    ...trainingItems(db, from, to),
+    ...trainings,
     ...i9Items(db, from, to),
     ...valuationItems(db, from, to),
     ...rateReviewItems(db, from, to, skip),
@@ -401,7 +411,7 @@ export function complianceCalendar(db: DB, from: ISODate, to: ISODate): Calendar
     ...accessReviewItems(db, from, to, skip),
     ...contractItems(db, from, to),
     ...leaveItems(db, from, to),
-    ...ruleDeadlineItems(db, from, to),
+    ...ruleDeadlineItems(db, from, to, trainings),
   ]
   const seen = new Set<string>()
   return items

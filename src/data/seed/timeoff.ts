@@ -59,7 +59,7 @@ function requestSpecs(): RequestSpec[] {
     // Seeded situations: Elena out Oct 12-16, Priya Dec 21-31, and two requests waiting for a decision.
     { id: 'tr-priya-3', personId: 'p-priya', policyId: v, startDate: '2026-12-21', endDate: '2026-12-31', requestedOn: '2026-09-14', approverId: 'p-founder' },
     { id: 'tr-elena-4', personId: 'p-elena', policyId: v, startDate: '2026-10-12', endDate: '2026-10-16', requestedOn: '2026-09-21', approverId: 'p-founder' },
-    { id: 'tr-caleb-2', personId: 'p-caleb', policyId: v, startDate: '2026-11-23', endDate: '2026-11-25', requestedOn: '2026-10-05', pending: true, note: 'Thanksgiving week with family.' },
+    { id: 'tr-caleb-2', personId: 'p-caleb', policyId: v, startDate: '2026-11-23', endDate: '2026-11-25', requestedOn: '2026-10-05', pending: true, note: 'A few days with family.' },
     { id: 'tr-kofi-4', personId: 'p-kofi', policyId: v, startDate: '2026-10-30', endDate: '2026-10-30', requestedOn: '2026-10-08', pending: true },
   ]
 }
