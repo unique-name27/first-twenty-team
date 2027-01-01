@@ -13,8 +13,10 @@ import { useShown } from '@/lib/useShown'
 import { addDays, type ISODate, parseDate, today } from '@/lib/dates'
 import { useDB } from '@/store/db'
 import { Button, cx, Icon, IconButton, PageHeader, Segmented } from '@/ui'
+import { CalendarFiles, EXPORT_DAYS } from './CalendarFiles'
 import { ListView } from './ListView'
 import { calendarItems, type CalendarKind, comingUp, KINDS } from './logic'
+import { loadMine, type MyCalendar, myItems } from './mine'
 import { MonthView } from './MonthView'
 import { TeamView } from './TeamView'
 
@@ -34,6 +36,8 @@ export function CalendarPage({ route }: PageProps) {
   const view: View = route.segments[1] === 'team' || route.segments[1] === 'list' ? route.segments[1] : 'month'
   const [active, setActive] = useState<ISODate>(date)
   const [off, setOff] = useState<ReadonlySet<CalendarKind>>(new Set())
+  const [files, setFiles] = useState(false)
+  const [mine, setMine] = useState<MyCalendar | null>(loadMine)
   const probe = useRef<HTMLSpanElement>(null)
   const roomy = useShown(probe)
 
@@ -44,13 +48,17 @@ export function CalendarPage({ route }: PageProps) {
   const from = weeks[0][0]
   // The list runs on past the month's end, so late in a month it still says what is next.
   const to = view === 'list' ? addDays(monthEnd(month), 14) : weeks[weeks.length - 1][6]
-  const all = useMemo(() => calendarItems(db, viewer, date, from, to), [db, viewer, date, from, to])
+  const all = useMemo(() => [...calendarItems(db, viewer, date, from, to), ...myItems(mine, from, to)], [db, viewer, date, from, to, mine])
   const items = useMemo(() => all.filter((i) => !off.has(i.kind)), [all, off])
   const holidays = useMemo(() => new Map(db.holidays.map((h) => [h.date, h.name])), [db.holidays])
   // What comes after the chosen day, however late in the month it is.
-  const next = useMemo(() => comingUp(calendarItems(db, viewer, date, addDays(active, 1), addDays(active, AHEAD_DAYS)), active, off), [db, viewer, date, active, off])
+  const next = useMemo(() => {
+    const [a, b] = [addDays(active, 1), addDays(active, AHEAD_DAYS)]
+    return comingUp([...calendarItems(db, viewer, date, a, b), ...myItems(mine, a, b)].sort((x, y) => x.from.localeCompare(y.from)), active, off)
+  }, [db, viewer, date, active, off, mine])
+  const outgoing = useMemo(() => (files ? calendarItems(db, viewer, date, date, addDays(date, EXPORT_DAYS)).filter((i) => !off.has(i.kind)) : []), [files, db, viewer, date, off])
   // Employees have no deadlines, payroll or tasks to filter.
-  const kinds = viewer.role === 'admin' ? KINDS : KINDS.filter((k) => k.kind !== 'deadline' && k.kind !== 'payroll' && k.kind !== 'task')
+  const kinds = KINDS.filter((k) => (k.kind === 'mine' ? !!mine : viewer.role === 'admin' || (k.kind !== 'deadline' && k.kind !== 'payroll' && k.kind !== 'task')))
 
   /** Another week, or another month: its 1st, or today when it is this month. */
   const step = (n: number) => {
@@ -74,6 +82,10 @@ export function CalendarPage({ route }: PageProps) {
         title="Calendar"
         subtitle="Who's out, who's starting, interviews, deadlines and paydays, in one place."
         actions={
+          <>
+          <Button icon="download" onClick={() => setFiles(true)}>
+            Import or export
+          </Button>
           <Segmented<View>
             label="Calendar view"
             value={view}
@@ -86,6 +98,7 @@ export function CalendarPage({ route }: PageProps) {
               { value: 'list', label: 'List' },
             ]}
           />
+          </>
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -126,6 +139,7 @@ export function CalendarPage({ route }: PageProps) {
         <TeamView items={items} date={date} holidays={holidays} days={byWeek ? daysFrom(monday, 7) : daysFrom(month, Number(monthEnd(month).slice(8, 10)))} title={title} />
       )}
       {view === 'list' && <ListView items={items} weeks={weeks} month={month} active={active} onPick={setActive} date={date} to={to} holidays={holidays} />}
+      <CalendarFiles open={files} onClose={() => setFiles(false)} date={date} companyName={db.company.name} items={outgoing} mine={mine} onMine={setMine} />
       <p className="mt-4 text-[13px] text-ink-3">Leave and sick time show as "out" with no reason. Open a person's page for the details you may see.</p>
     </div>
   )

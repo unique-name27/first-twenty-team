@@ -146,6 +146,9 @@ Self-service for one person: their own record, requests and tasks. It is the hom
 - Team: a row per person, grouped by team, a column per day, company dates on top and a count of people out. One week at a time on a phone
 - List: the days with something on, from the chosen day, grouped by week, with a small month to jump by
 - Who sees what: each role sees only what its own pages show (Admin: everything; Hiring manager and Employee: no payroll, no tasks). It never gives a reason for leave or sick time, and a leave notice, harassment training, I-9 reverification or exit deadline shows without a name. An upcoming last day reads '1 person leaving', for Admin only
+- Import or export, by file, for Google, Outlook and Apple Calendar (Teams shows the Outlook calendar). A copy each time, never a live connection: calendar sync stays under Will not have
+  - Export: an .ics of the next 90 days for the types switched on. Time off says only 'out', never vacation or a reason
+  - Import: a person's own .ics, a month back and a year ahead, shown as My events. Only titles and times are kept (or only 'Busy'), in this browser alone: never synced, backed up, exported again or read by the assistant
 
 ### Global header (every view) (header)
 

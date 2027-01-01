@@ -14,9 +14,10 @@ import { boardRows, type BoardSection, sectionFor } from '@/features/home/board'
 import { weekEvents } from '@/features/home/thisWeek'
 import { entryView, shortRange, weekMonday } from '@/features/timeoff/logic'
 import { addDays, type ISODate, isWeekday } from '@/lib/dates'
+import { buildICS } from '@/lib/ics'
 import { links } from '@/app/router'
 
-export type CalendarKind = 'timeoff' | 'holiday' | 'start' | 'interview' | 'deadline' | 'payroll' | 'task' | 'milestone'
+export type CalendarKind = 'timeoff' | 'holiday' | 'start' | 'interview' | 'deadline' | 'payroll' | 'task' | 'milestone' | 'mine'
 
 /** The filters, in the order they show. Color follows the four sections, the same as on Home. */
 export const KINDS: Array<{ kind: CalendarKind; label: string; section: BoardSection | null }> = [
@@ -28,6 +29,8 @@ export const KINDS: Array<{ kind: CalendarKind; label: string; section: BoardSec
   { kind: 'payroll', label: 'Payroll', section: 'comp' },
   { kind: 'task', label: 'Tasks', section: null },
   { kind: 'milestone', label: 'Milestones', section: 'people' },
+  // Brought in from a file, on this browser only (mine.ts).
+  { kind: 'mine', label: 'My events', section: null },
 ]
 
 export type CalendarItem = {
@@ -35,7 +38,7 @@ export type CalendarItem = {
   kind: CalendarKind
   section: BoardSection | null
   from: ISODate
-  /** Last day, for time off. The same as `from` for everything else. */
+  /** Last day, for time off and a person's own events. The same as `from` for everything else. */
   to: ISODate
   title: string
   /** A few words for a day cell. */
@@ -46,6 +49,9 @@ export type CalendarItem = {
   pending?: boolean
   statutory?: boolean
   personId?: ID
+  /** Start and end of an interview, for an exported file. */
+  start?: string
+  end?: string
 }
 
 /** Deadlines that would say something private about a named person: what to show instead. */
@@ -133,12 +139,13 @@ export function calendarItems(db: DB, viewer: Viewer, date: ISODate, from: ISODa
     const p = getPerson(db, e.personId)
     const base = { key: `${e.kind}-${e.date}-${e.personId ?? ''}-${e.text}`, from: e.date, href: e.href, personId: e.personId }
     if (e.at) clock.set(base.key, e.at)
+    const interview = e.kind === 'interview' && e.at ? db.interviews.find((i) => i.startsAt === e.at && i.status === 'scheduled') : undefined
     switch (e.kind) {
       case 'start':
         add({ ...base, kind: 'start', section: 'hiring', title: p ? `${fullName(p)} starts` : e.text, short: p ? `${nameShort(p)} starts` : e.text, detail: p?.title })
         break
       case 'interview':
-        add({ ...base, kind: 'interview', section: 'hiring', title: e.text, short: `${(e.time ?? '').replace(/ PT.*$/, '')} ${e.text.split(' ')[0]}`.trim(), detail: e.time })
+        add({ ...base, kind: 'interview', section: 'hiring', title: e.text, short: `${(e.time ?? '').replace(/ PT.*$/, '')} ${e.text.split(' ')[0]}`.trim(), detail: e.time, start: e.at, end: e.at && new Date(Date.parse(e.at) + (interview?.durationMin ?? 60) * 60_000).toISOString() })
         break
       case 'offer':
         add({ ...base, kind: 'interview', section: 'hiring', title: e.text, short: 'Offer expires' })
@@ -277,12 +284,40 @@ export function listWeeks(items: CalendarItem[], from: ISODate, to: ISODate, hol
   const listed = new Set<string>()
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const on = itemsOn(items, d, holidays)
-    const fresh = on.filter((i) => i.kind !== 'timeoff' || !listed.has(i.key))
+    const fresh = on.filter((i) => !listed.has(i.key))
     if (!fresh.length) continue
-    for (const i of fresh) if (i.kind === 'timeoff') listed.add(i.key)
+    for (const i of fresh) listed.add(i.key)
     const monday = weekMonday(d)
     if (weeks[weeks.length - 1]?.monday !== monday) weeks.push({ monday, days: [] })
-    weeks[weeks.length - 1].days.push({ date: d, items: fresh, alsoOut: on.filter((i) => !fresh.includes(i)) })
+    weeks[weeks.length - 1].days.push({ date: d, items: fresh, alsoOut: on.filter((i) => i.kind === 'timeoff' && !fresh.includes(i)) })
   }
   return weeks
+}
+
+// ---------------------------------------------------------------------------------------------
+// Export: the same items as a calendar file
+// ---------------------------------------------------------------------------------------------
+
+/** A short, steady id, so importing a newer file updates a date. It holds no names, unlike the key. */
+function uidOf(key: string): string {
+  let h = 0xcbf29ce484222325n
+  for (const c of key) h = ((h ^ BigInt(c.codePointAt(0)!)) * 0x100000001b3n) & 0xffffffffffffffffn
+  return `cal-${h.toString(16).padStart(16, '0')}`
+}
+
+/**
+ * The calendar as an .ics file. It leaves the app, so it says less than the page: time off is only 'out', never
+ * a vacation or a reason. A person's own events are left out: they came from that calendar.
+ */
+export function exportICS(items: CalendarItem[], companyName: string): string {
+  return buildICS(
+    items
+      .filter((i) => i.kind !== 'mine')
+      .map((i) => ({
+        uid: uidOf(i.key),
+        title: `${i.title}${i.pending ? ' (pending)' : ''}`,
+        ...(i.start ? { start: i.start, end: i.end } : { date: i.from, endDate: addDays(i.to, 1) }),
+      })),
+    `${companyName} calendar`,
+  )
 }

@@ -23,7 +23,7 @@ export function TeamView({ items, days, date, holidays, title }: Props) {
   const groups = useMemo(() => teamGroups(db, items, days, date), [db, items, days, date])
   const off = useMemo(() => new Set(holidays.keys()), [holidays])
   const [first, last] = [days[0], days[days.length - 1]]
-  const events = items.filter((i) => i.kind !== 'timeoff' && i.from >= first && i.from <= last)
+  const events = items.filter((i) => i.kind !== 'timeoff' && i.kind !== 'mine' && i.from >= first && i.from <= last)
   const rows = COMPANY_ROWS.map((r) => ({ ...r, items: events.filter((i) => r.kinds.includes(i.kind)) })).filter((r) => r.items.length)
   const shade = (d: ISODate) => cx('border-l border-line', !isWeekday(d) ? 'ft-calday--off bg-surface-2' : off.has(d) && 'ft-calday--holiday ft-hatch', d === date && 'ft-calteam__today bg-accent-soft')
   const name = 'sticky left-0 z-[1] bg-surface pr-3 pl-4 text-left align-middle'
