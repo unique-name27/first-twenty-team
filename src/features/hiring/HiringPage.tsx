@@ -6,10 +6,11 @@ import { links, navigate, replaceRoute } from '@/app/router'
 import { useViewer } from '@/app/useViewer'
 import { visibleJobs } from '@/domain/access'
 import { formatDual, outcomeReasonLabel, stageById } from '@/domain/hiring'
+import { candidateName } from '@/domain/hiring/util'
 import { openJobFromPlan } from '@/domain/lifecycle'
 import { founder, levelLabel, personNameById } from '@/domain/people'
 import type { ID, SourceKind, StageKind, Viewer } from '@/domain/types'
-import { fmtDate, fmtQuarter, fmtShort, nowISO, today } from '@/lib/dates'
+import { fmtDate, fmtDay, fmtQuarter, fmtShort, nowISO, today } from '@/lib/dates'
 import { plural } from '@/lib/format'
 import { useDB } from '@/store/db'
 import { useServerAccount, useSyncStatus } from '@/sync'
@@ -31,6 +32,7 @@ import {
   Select,
   Tabs,
 } from '@/ui'
+import { DoFirstBar, DoFirstItem } from '@/features/home/DoFirst'
 import { HiringMetricsPanel, InterviewKitsTab } from './interviews'
 import { OffersTab } from './offers'
 import { commit } from './actions'
@@ -44,6 +46,7 @@ import {
   compareJobs,
   filterCandidateRows,
   jobAgeText,
+  hiringFirst,
   jobsAttention,
   type JobRowData,
   jobRowData,
@@ -162,6 +165,9 @@ function JobsTab() {
   const done = rows.filter((r) => r.job.status === 'filled' || r.job.status === 'closed')
   const planned = plannedRows(db, viewer)
   const attention = useMemo(() => jobsAttention(live), [live])
+  // Only Admin approves offers. Names only: what an offer pays stays on the Offers tab.
+  const toApprove = viewer.role === 'admin' ? db.offers.filter((o) => o.status === 'awaiting_approval').map((o) => ({ candidateId: o.candidateId, name: candidateName(db, o.candidateId) })) : []
+  const first = hiringFirst(attention, toApprove, fmtDay)
   const counts = { open: 0, draft: 0, on_hold: 0 }
   for (const r of live) counts[r.job.status as keyof typeof counts] += 1
 
@@ -181,26 +187,22 @@ function JobsTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      {(attention.stuck > 0 || attention.nextInterview) && (
-        <Callout tone={attention.stuck > 0 ? 'warn' : 'neutral'} title={attention.stuck > 0 ? `${plural(attention.stuck, 'candidate')} stuck` : 'Next interview'}>
-          {attention.stuck > 0 && (
-            <p>
-              {attention.stuckJobs.map((j, i) => (
-                <span key={j.jobId}>
-                  {i > 0 && ', '}
-                  <a href={links.job(j.jobId, 'sweep')} className="ft-link font-semibold underline">
-                    {j.title} ({j.stuck})
-                  </a>
-                </span>
-              ))}
-            </p>
-          )}
-          {attention.nextInterview && (
-            <p className={attention.stuck > 0 ? 'mt-1' : undefined}>
-              Next interview {fmtShort(attention.nextInterview.interview.startsAt)}, {attention.nextInterview.candidateName}
-            </p>
-          )}
-        </Callout>
+      {first.items.length > 0 ? (
+        <DoFirstBar note={`${first.waiting} waiting`}>
+          {first.items.map((f, i) => (
+            <DoFirstItem key={f.key} title={f.title} when={f.detail} first={i === 0}>
+              <a href={f.href} aria-label={`${f.button}: ${f.title}, ${f.detail}`} className={buttonClass(i === 0 ? 'primary' : 'secondary', undefined, 'shrink-0')}>
+                {f.button}
+              </a>
+            </DoFirstItem>
+          ))}
+        </DoFirstBar>
+      ) : (
+        attention.nextInterview && (
+          <Callout tone="neutral" title="Next interview">
+            {attention.nextInterview.candidateName}, {fmtDay(attention.nextInterview.interview.startsAt)}
+          </Callout>
+        )
       )}
       {live.length > 0 && <p className="-mb-3 text-[13.5px] text-ink-3">{`${counts.open} open, ${counts.draft} draft, ${counts.on_hold} on hold`}</p>}
       <Panel padded={false}>

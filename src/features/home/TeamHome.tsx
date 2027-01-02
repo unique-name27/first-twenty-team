@@ -24,6 +24,7 @@ import {
   payrollGlance,
   transitions,
 } from './board'
+import { DoFirstBar, DoFirstItem } from './DoFirst'
 import { type CopyFallback, CopyFallbackModal, InboxView, runAction } from './Inbox'
 import { Swatch } from './Swatch'
 
@@ -137,39 +138,25 @@ function SectionCard({ id, rows, more, onAll, children }: { id: BoardSection; ro
 }
 
 function DoFirst({ rows, tools, onAll }: { rows: BoardRow[]; tools: RowTools; onAll: () => void }) {
-  const headId = useId()
   const count = itemCount(rows)
   if (!count) return null
   return (
-    <section aria-labelledby={headId} className="ft-panel ft-dofirst rounded-2xl border border-line bg-surface">
-      <div className="p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <h2 id={headId} className="text-[21px] leading-tight font-bold text-ink">
-            Do first
-          </h2>
-          <p className="ft-dofirst__count inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-bad">
-            <Icon name="alert" size={16} />
-            {count === 1 ? '1 legal deadline is overdue' : `${count} legal deadlines are overdue`}
-          </p>
-        </div>
-        <ul className="grid gap-3 @[860px]:grid-cols-3">
-          {rows.slice(0, 3).map((r, i) => (
-            <li key={r.key} className={cx('ft-dofirst__item flex items-center justify-between gap-3 rounded-xl border border-line-strong px-4 py-3', i === 0 && 'ft-dofirst__item--first')}>
-              <span className="min-w-0">
-                <span className="block text-[15.5px] leading-snug font-semibold">{r.title}</span>
-                <span className="block text-[13.5px]">{r.when}</span>
-              </span>
-              <RowButton row={r} primary={i === 0} tools={tools} />
-            </li>
-          ))}
-        </ul>
-        {rows.length > 3 && (
+    <DoFirstBar
+      note={count === 1 ? '1 legal deadline is overdue' : `${count} legal deadlines are overdue`}
+      footer={
+        rows.length > 3 && (
           <button type="button" onClick={onAll} className="mt-2 inline-flex min-h-11 items-center px-1 text-[14.5px] font-semibold underline underline-offset-2 hover:no-underline">
             See all {count}
           </button>
-        )}
-      </div>
-    </section>
+        )
+      }
+    >
+      {rows.slice(0, 3).map((r, i) => (
+        <DoFirstItem key={r.key} title={r.title} when={r.when} first={i === 0}>
+          <RowButton row={r} primary={i === 0} tools={tools} />
+        </DoFirstItem>
+      ))}
+    </DoFirstBar>
   )
 }
 

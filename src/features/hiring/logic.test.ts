@@ -26,6 +26,7 @@ import {
   guessTimezone,
   hourlyDesiredFits,
   jobAgeText,
+  hiringFirst,
   jobsAttention,
   type JobRowData,
   lastActivityFor,
@@ -136,6 +137,21 @@ describe('jobs attention strip', () => {
 
   it('is empty when nothing needs a person', () => {
     expect(jobsAttention([row('a', 0)])).toEqual({ stuck: 0, stuckJobs: [], nextInterview: null })
+  })
+
+  it('puts offers first, then the most stuck jobs, and an interview only when there is room', () => {
+    const day = (iso: string) => iso.slice(0, 10)
+    const offer = [{ candidateId: 'c-1', name: 'Daniel Reyes' }]
+    const one = hiringFirst(jobsAttention([row('a', 2, '2026-12-22T17:00:00Z')]), offer, day)
+    expect(one.waiting).toBe(3)
+    expect(one.items.map((i) => i.title)).toEqual(['1 offer to approve', '2 candidates stuck', 'Next interview'])
+    const full = hiringFirst(jobsAttention([row('a', 1, '2026-12-22T17:00:00Z'), row('b', 4), row('c', 2)]), [...offer, { candidateId: 'c-2', name: 'Grace Okafor' }], day)
+    expect(full.waiting).toBe(9)
+    expect(full.items.map((i) => i.title)).toEqual(['2 offers to approve', '4 candidates stuck', '2 candidates stuck'])
+  })
+
+  it('has no Do first for a coming interview alone', () => {
+    expect(hiringFirst(jobsAttention([row('a', 0, '2026-12-22T17:00:00Z')]), [], (d) => d)).toEqual({ waiting: 0, items: [] })
   })
 })
 
