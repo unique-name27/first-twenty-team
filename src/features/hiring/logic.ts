@@ -48,6 +48,7 @@ import type {
 } from '@/domain/types'
 import { type ISODate, type ISODateTime, localDateOf, parseDate, toISODate } from '@/lib/dates'
 import { mailtoHref } from '@/lib/email'
+import { listJoin, plural } from '@/lib/format'
 import { MAX_RECORD_BYTES } from '@/sync/protocol'
 
 // ---- Visibility -------------------------------------------------------------------------------
@@ -149,6 +150,23 @@ export function jobsAttention(rows: JobRowData[]): JobsAttention {
     .filter((n): n is NextInterview => n !== null)
     .sort((a, b) => a.interview.startsAt.localeCompare(b.interview.startsAt))
   return { stuck: stuckJobs.reduce((n, j) => n + j.stuck, 0), stuckJobs, nextInterview: upcoming[0] ?? null }
+}
+
+export type FirstItem = { key: string; title: string; detail: string; button: string; href: string }
+
+/**
+ * Hiring's Do first: offers waiting for the viewer's approval, then the jobs with stuck candidates, most
+ * first, and the next interview when there is room. Three at most: `waiting` counts the offers and candidates
+ * behind all of them. Empty when nothing waits on anyone, whatever interviews are coming.
+ */
+export function hiringFirst(attention: JobsAttention, toApprove: Array<{ candidateId: ID; name: string }>, day: (iso: string) => string): { waiting: number; items: FirstItem[] } {
+  const items: FirstItem[] = []
+  if (toApprove.length === 1) items.push({ key: 'offers', title: '1 offer to approve', detail: toApprove[0].name, button: 'Review', href: links.candidate(toApprove[0].candidateId) })
+  else if (toApprove.length > 1) items.push({ key: 'offers', title: `${toApprove.length} offers to approve`, detail: listJoin(toApprove.map((o) => o.name)), button: 'Review', href: links.hiring('offers') })
+  for (const j of attention.stuckJobs) items.push({ key: j.jobId, title: `${plural(j.stuck, 'candidate')} stuck`, detail: j.title, button: 'Sweep', href: links.job(j.jobId, 'sweep') })
+  const next = attention.nextInterview
+  if (items.length && next) items.push({ key: 'interview', title: 'Next interview', detail: `${next.candidateName}, ${day(next.interview.startsAt)}`, button: 'Open', href: links.candidate(next.candidateId) })
+  return { waiting: toApprove.length + attention.stuck, items: items.slice(0, 3) }
 }
 
 /**
