@@ -56,6 +56,7 @@ import {
 import type { AssistantClient } from './assistant/client'
 import { fakeAssistantClient } from './assistant/fake'
 import { registerAssistantRoutes } from './assistant/routes'
+import { CALENDAR_READ_LIMITS, registerCalendarRoutes } from './calendar/routes'
 import { checkScryptCost, type Config } from './config'
 import { API_CSP, appCsp, CAREERS_CSP, inlineScriptHashes } from './csp'
 import type { Db } from './db'
@@ -131,6 +132,10 @@ export type BuildAppOptions = {
   inviteAcceptLimiter?: AddressRateLimiter
   /** Invite token checks: lookups, and the check before joining (default INVITE_LOOKUP_LIMITS). */
   inviteLookupLimiter?: AddressRateLimiter
+  /** Reads of private calendar links (default CALENDAR_READ_LIMITS). */
+  calendarLimiter?: AddressRateLimiter
+  /** The clock a calendar link's day comes from (tests). */
+  calendarNow?: () => Date
   /** How fast demo companies may write (default DEMO_WRITE_LIMITS). */
   writeBudget?: WriteBudget
   /** Caps concurrent password checks (default: 2 running, 16 waiting). */
@@ -146,9 +151,9 @@ export type BuildAppOptions = {
   assistantNow?: () => Date
 }
 
-/** A request path with any invite token cut out: a working token is a key to a company, and logs keep paths. */
+/** A request path with any invite or calendar link token cut out: a working token is a key to a company, and logs keep paths. */
 export function redactPath(url: string): string {
-  return url.replace(/(\/invites\/)[^/?#]+/i, '$1[redacted]')
+  return url.replace(/(\/(?:invites|calendar)\/)[^/?#]+/i, '$1[redacted]')
 }
 
 export function loggerOptions(config: Config): boolean | Record<string, unknown> {
@@ -156,7 +161,7 @@ export function loggerOptions(config: Config): boolean | Record<string, unknown>
   return {
     level: config.logLevel,
     // The default serializers log method, url, host, remote address and status: never bodies or headers.
-    // Fastify's own request serializer, with the url logged without invite tokens. Redact anyway in case
+    // Fastify's own request serializer, with the url logged without invite and calendar tokens. Redact anyway in case
     // a header object is ever logged.
     serializers: {
       req: (req: { method: string; url: string; host?: string; ip?: string; socket?: { remotePort?: number } }) => ({
@@ -200,6 +205,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   const accountLimiter = options.accountLimiter ?? new AddressRateLimiter(ACCOUNT_LIMITS)
   const inviteAcceptLimiter = options.inviteAcceptLimiter ?? new AddressRateLimiter(INVITE_ACCEPT_LIMITS)
   const inviteLookupLimiter = options.inviteLookupLimiter ?? new AddressRateLimiter(INVITE_LOOKUP_LIMITS)
+  const calendarLimiter = options.calendarLimiter ?? new AddressRateLimiter(CALENDAR_READ_LIMITS)
   const writeBudget = options.writeBudget ?? new WriteBudget()
   const passwordGate = options.passwordGate ?? new ConcurrencyGate()
   const assistantClient = options.assistantClient ?? (config.assistant.fake ? fakeAssistantClient() : null)
@@ -276,6 +282,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     accountLimiter.sweep()
     inviteAcceptLimiter.sweep()
     inviteLookupLimiter.sweep()
+    calendarLimiter.sweep()
     writeBudget.sweep()
   }, LIMITER_SWEEP_MS)
   sweeper.unref()
@@ -811,6 +818,9 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       admitWrite(user, changes.reduce((n, c) => n + (c.json?.length ?? 0), 0))
       return applyChanges(db, changes, user.id, { historyId, workspaceId: user.workspaceId, demoTotalBytes: config.demoMaxTotalBytes })
     })
+
+    // The login's private calendar link, and the address calendar apps read (calendar/routes.ts).
+    registerCalendarRoutes(api, { db, config, requireAuth, currentUser, limiter: calendarLimiter, now: options.calendarNow })
 
     // The assistant: GET /api/assistant and POST /api/assistant/chat, on the session login's company.
     await registerAssistantRoutes(api, { db, config, client: assistantClient, requireAuth, currentUser, now: options.assistantNow })

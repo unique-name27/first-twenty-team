@@ -146,8 +146,9 @@ Self-service for one person: their own record, requests and tasks. It is the hom
 - Team: a row per person, grouped by team, a column per day, company dates on top and a count of people out. One week at a time on a phone
 - List: the days with something on, from the chosen day, grouped by week, with a small month to jump by
 - Who sees what: each role sees only what its own pages show (Admin: everything; Hiring manager and Employee: no payroll, no tasks). It never gives a reason for leave or sick time, and a leave notice, harassment training, I-9 reverification or exit deadline shows without a name. An upcoming last day reads '1 person leaving', for Admin only
-- Import or export, by file, for Google, Outlook and Apple Calendar (Teams shows the Outlook calendar). A copy each time, never a live connection: calendar sync stays under Will not have
+- Import or export, by file, for Google, Outlook and Apple Calendar (Teams shows the Outlook calendar). A copy each time: two-way calendar sync stays under Will not have
   - Export: an .ics of the next 90 days for the types switched on. Time off says only 'out', never vacation or a reason
+  - Private link (trial; with the server, for an admin): an address a calendar app reads by itself every few hours. One way, out only, the same dates and words as the export with every type on. One per login, shown once, replaced or turned off here
   - Import: a person's own .ics, a month back and a year ahead, shown as My events. Only titles and times are kept (or only 'Busy'), in this browser alone: never synced, backed up, exported again or read by the assistant
 
 ### Global header (every view) (header)
@@ -251,7 +252,7 @@ One top bar on every page: the company name, the work areas as tabs (Home, Calen
 - Protected characteristics, EEO self-ID, pronouns and birthdays: not required below 100 employees, and holding them is a liability. Work anniversaries replace birthdays.
 - AI resume screening or automated ranking: California's FEHA regulations on automated-decision systems took effect Oct 1, 2025, and there is bias risk. Humans make every advance and reject decision, even at a financial AI company.
 - Careers site, hosted application form, job board multiposting, resume parsing, CSV candidate import and generated careers HTML: use Copy posting and paste-to-add.
-- Email sending, calendar sync, availability grids, video links and Slack integration: no server. Use mailto, copy to clipboard and .ics files.
+- Email sending, two-way calendar sync, availability grids, video links and Slack integration: no server. Use mailto, copy to clipboard and .ics files.
 - Real logins, permissions, SSO and multi-user sync: Viewing as is a preview. When others truly need access, graduate to an HRIS.
 - Cap table management, 409A valuations and option exercises, plus preferred-price 'paper value' or illustrative equity value tables for candidates: the app is a planning mirror and the cap table tool is the source of truth.
 - Timesheets, time clock, and meal and rest break tracking: use the payroll provider if a non-exempt hire ever happens. The app only flags the rules.

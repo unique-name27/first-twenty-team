@@ -403,6 +403,7 @@ export async function deleteDemoWorkspace(db: Db, workspaceId: string, stale?: n
     await q.query('DELETE FROM assistant_usage WHERE workspace_id = $1', [workspaceId])
     await q.query('DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE workspace_id = $1)', [workspaceId])
     await q.query('DELETE FROM trusted_devices WHERE user_id IN (SELECT id FROM users WHERE workspace_id = $1)', [workspaceId])
+    await q.query('DELETE FROM calendar_links WHERE user_id IN (SELECT id FROM users WHERE workspace_id = $1)', [workspaceId])
     await q.query('DELETE FROM users WHERE workspace_id = $1', [workspaceId])
     await q.query('INSERT INTO released_slugs (slug) SELECT slug FROM workspaces WHERE id = $1 ON CONFLICT (slug) DO NOTHING', [workspaceId])
     await q.query('DELETE FROM workspaces WHERE id = $1 AND NOT keep', [workspaceId])

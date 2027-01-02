@@ -154,5 +154,5 @@ LIMIT 100;
 -- How many rows each table holds, every company together.
 SELECT relname AS table_name, n_live_tup AS rows
 FROM pg_stat_user_tables
-WHERE relname NOT IN ('users', 'sessions', 'trusted_devices', 'invites')
+WHERE relname NOT IN ('users', 'sessions', 'trusted_devices', 'invites', 'calendar_links')
 ORDER BY relname;

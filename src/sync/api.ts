@@ -13,6 +13,8 @@ import type {
   HealthResponse,
   InviteInfo,
   InviteResponse,
+  CalendarLinkResponse,
+  NewCalendarLinkResponse,
   LoginResponse,
   MeResponse,
   OpenInvite,
@@ -105,6 +107,12 @@ export type SyncApi = {
   signup(input: SignupInput): Promise<ApiResult<AccountResponse>>
   /** POST /api/invites (an admin): a single-use link that lets someone join this login's company. */
   createInvite(): Promise<ApiResult<InviteResponse>>
+  /** GET /api/calendar-link (an admin): whether this login has a private calendar link. */
+  calendarLink(): Promise<ApiResult<CalendarLinkResponse>>
+  /** POST /api/calendar-link (an admin): makes this login's link, replacing the one it had. */
+  createCalendarLink(): Promise<ApiResult<NewCalendarLinkResponse>>
+  /** DELETE /api/calendar-link (an admin): turns this login's link off. */
+  deleteCalendarLink(): Promise<ApiResult<null>>
   /** GET /api/invites (an admin): the company's open invite links, without tokens. */
   listInvites(): Promise<ApiResult<OpenInvite[]>>
   /** DELETE /api/invites/:id (an admin): revokes an open link; 404 (kind 'not_found') when it was used, revoked or expired. */
@@ -264,6 +272,10 @@ export function createApi(options: ApiOptions = {}): SyncApi {
       }),
     // No body: the route needs none, and Fastify refuses an empty body sent as JSON.
     createInvite: () => request<InviteResponse>({ method: 'POST', path: '/api/invites', timeoutMs, parse: parseInvite }),
+    calendarLink: () => request<CalendarLinkResponse>({ method: 'GET', path: '/api/calendar-link', timeoutMs, parse: parseCalendarLink }),
+    createCalendarLink: () => request<NewCalendarLinkResponse>({ method: 'POST', path: '/api/calendar-link', timeoutMs, parse: parseNewCalendarLink }),
+    deleteCalendarLink: () =>
+      request<true>({ method: 'DELETE', path: '/api/calendar-link', timeoutMs, parse: () => true }).then((r): ApiResult<null> => (r.ok ? { ok: true, status: r.status, data: null } : r)),
     listInvites: () =>
       request<OpenInvite[]>({ method: 'GET', path: '/api/invites', timeoutMs, parse: (j) => (isObj(j) && Array.isArray(j.invites) ? j.invites.flatMap(parseOpenInvite) : null) }),
     revokeInvite: (id) =>
@@ -478,6 +490,18 @@ function parseInvite(j: unknown): InviteResponse | null {
   if (!isObj(j)) return null
   const url = httpUrl(j.url)
   return url && typeof j.expiresAt === 'string' ? { url, expiresAt: j.expiresAt } : null
+}
+
+function parseCalendarLink(j: unknown): CalendarLinkResponse | null {
+  if (!isObj(j) || !('link' in j)) return null
+  if (j.link === null) return { link: null }
+  return isObj(j.link) && typeof j.link.createdAt === 'string' ? { link: { createdAt: j.link.createdAt } } : null
+}
+
+function parseNewCalendarLink(j: unknown): NewCalendarLinkResponse | null {
+  if (!isObj(j)) return null
+  const url = httpUrl(j.url)
+  return url && typeof j.createdAt === 'string' ? { url, createdAt: j.createdAt } : null
 }
 
 /** {user: SyncUser | null} from GET /api/auth/session. */

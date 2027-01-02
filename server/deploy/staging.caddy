@@ -34,7 +34,7 @@ staging.example.com {
 		format filter {
 			wrap json
 			fields {
-				request>uri regexp "(?i)/invites/[^/?#]+" "/invites/[redacted]"
+				request>uri regexp "(?i)/(invites|calendar)/[^/?#]+" "/$1/[redacted]"
 			}
 		}
 	}

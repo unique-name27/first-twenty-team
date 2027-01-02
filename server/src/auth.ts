@@ -349,6 +349,7 @@ export async function upsertAdmin(db: Db, rawEmail: string, password: string, wo
       if (r.rows.length === 0) throw new Error(`Another company on this server already has a login with ${email}. Choose another email.`)
       await q.query('DELETE FROM sessions WHERE user_id = $1', [r.rows[0].id])
       await q.query('DELETE FROM trusted_devices WHERE user_id = $1', [r.rows[0].id])
+      await q.query('DELETE FROM calendar_links WHERE user_id = $1', [r.rows[0].id])
       return { id: r.rows[0].id, email, created: true, previousEmail: null }
     }
     if (target.email !== email) {
@@ -358,6 +359,7 @@ export async function upsertAdmin(db: Db, rawEmail: string, password: string, wo
     await q.query('UPDATE users SET email = $1, password_hash = $2 WHERE id = $3', [email, hash, target.id])
     await q.query('DELETE FROM sessions WHERE user_id = $1', [target.id])
     await q.query('DELETE FROM trusted_devices WHERE user_id = $1', [target.id])
+    await q.query('DELETE FROM calendar_links WHERE user_id = $1', [target.id])
     return { id: target.id, email, created: false, previousEmail: target.email === email ? null : target.email }
   })
 }

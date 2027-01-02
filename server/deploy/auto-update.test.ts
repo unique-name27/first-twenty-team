@@ -377,7 +377,7 @@ describe('the staging Caddy site', () => {
     expect(stagingCaddy).toMatch(/^\treverse_proxy 127\.0\.0\.1:8788 \{\n\t\theader_up -X-Real-IP\n\t\}$/m)
     expect(stagingCaddy).toMatch(/^\theader \{\n\t\tStrict-Transport-Security "max-age=31536000"\n\t\tdefer\n\t\}$/m)
     expect(stagingCaddy).toMatch(/^\theader X-Robots-Tag "noindex, nofollow"$/m)
-    expect(stagingCaddy).toContain('request>uri regexp "(?i)/invites/[^/?#]+" "/invites/[redacted]"')
+    expect(stagingCaddy).toContain('request>uri regexp "(?i)/(invites|calendar)/[^/?#]+" "/$1/[redacted]"')
     expect(stagingCaddy).toContain('output file /var/log/caddy/first-twenty-staging-access.log')
     const size = /max_size (\d+)MB/.exec(stagingCaddy)
     expect(Number(size![1]) * 1000 * 1000).toBeGreaterThan(WORKSPACE_BODY_LIMIT)
