@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { DB, Person, Viewer } from '@/domain/types'
 import { addDays, setClockOverride } from '@/lib/dates'
 import { useDB } from '@/store/db'
-import { type CalendarItem, calendarItems, comingUp, itemsOn, listWeeks, plainDeadline, shortDeadline, teamCells, teamGroups, weekBars } from './logic'
+import { type CalendarItem, calendarItems, comingUp, exportICS, itemsOn, listWeeks, plainDeadline, shortDeadline, teamCells, teamGroups, weekBars } from './logic'
+import { bringIn, myItems } from './mine'
 
 // The sample as seeded, on its own story date (docs/SAMPLE.md).
 const FRI = '2026-10-09'
@@ -155,5 +156,41 @@ describe('list', () => {
     expect(weeks[1].days).toHaveLength(1)
     expect(weeks[1].days[0].items.map((i) => i.key)).toEqual(['s'])
     expect(weeks[1].days[0].alsoOut.map((i) => i.key)).toEqual(['a'])
+  })
+})
+
+describe('calendar files', () => {
+  it('exports time off as out only, and no one in an id', () => {
+    const db = sample()
+    const items = calendarItems(db, as(db, 'admin'), FRI, FROM, TO)
+    const text = exportICS(items, 'Ledgerlark').replace(/\r\n /g, '')
+    expect(items.some((i) => i.detail?.startsWith('Vacation'))).toBe(true)
+    expect(text).not.toMatch(/vacation|bereavement|sick/i)
+    expect(text.match(/BEGIN:VEVENT/g)).toHaveLength(items.length)
+    const uids = text.match(/^UID:.*$/gm)!
+    expect(new Set(uids).size).toBe(items.length)
+    expect(uids.every((u) => /^UID:cal-[0-9a-f]{16}@first-twenty$/.test(u))).toBe(true)
+  })
+
+  it('gives an interview its real length', () => {
+    const db = sample()
+    const i = calendarItems(db, as(db, 'admin'), FRI, FROM, TO).find((x) => x.start)!
+    const iv = db.interviews.find((x) => x.startsAt === i.start)!
+    expect(Date.parse(i.end!) - Date.parse(i.start!)).toBe(iv.durationMin * 60_000)
+  })
+
+  const FILE = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nSUMMARY:Dentist\nDTSTART;VALUE=DATE:20261013\nDTEND;VALUE=DATE:20261015\nEND:VEVENT\nEND:VCALENDAR'
+
+  it("never sends a person's own events back out, and can keep only Busy", () => {
+    const r = bringIn(FILE, 'me.ics', FRI, false)
+    if (!r.ok) throw new Error(r.reason)
+    const mine = myItems(r.calendar, FROM, TO)
+    expect(mine).toMatchObject([{ kind: 'mine', title: 'Dentist', from: '2026-10-13', to: '2026-10-14' }])
+    expect(exportICS(mine, 'Ledgerlark')).not.toContain('Dentist')
+    expect(JSON.stringify(bringIn(FILE, 'me.ics', FRI, true))).not.toContain('Dentist')
+  })
+
+  it('says so when a file has nothing near today', () => {
+    expect(bringIn(FILE, 'me.ics', '2029-01-01', false).ok).toBe(false)
   })
 })
