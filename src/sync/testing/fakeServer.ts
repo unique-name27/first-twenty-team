@@ -26,11 +26,13 @@ import {
   type ChangesResponse,
   type ClientChange,
   type Conflict,
+  type CalendarLinkResponse,
   type HealthResponse,
   type InviteInfo,
   type InviteResponse,
   type LoginResponse,
   type MeResponse,
+  type NewCalendarLinkResponse,
   type OpenInvite,
   type PostChangesResponse,
   type PutWorkspaceResponse,
@@ -112,6 +114,8 @@ export class FakeServer implements SyncApi {
   invites = new Map<string, { id: string; companyName: string; used: boolean }>()
   /** Logins of other companies (switchCompany): email -> the login and its company, password TEST_ADMIN_PASSWORD. */
   otherLogins = new Map<string, { user: SyncUser; workspace: ServerWorkspace }>()
+  /** The signed-in login's private calendar link: how many it has made, and whether one works now. */
+  calendarLinks = { made: 0, on: false }
   private accounts = 1
 
   private gate<T>(name: string, auth: boolean, fn: () => ApiResult<T>): Promise<ApiResult<T>> {
@@ -230,6 +234,24 @@ export class FakeServer implements SyncApi {
       const token = `test-invite-${this.invites.size + 1}-abcdefghijklmnop`
       this.invites.set(token, { id: `invite-${this.invites.size + 1}`, companyName: this.workspace?.name ?? 'Acme', used: false })
       return { ok: true, status: 201, data: { url: `https://demo.example.test/#invite.${token}`, expiresAt: '2026-10-17T17:00:00.000Z' } }
+    })
+  }
+
+  calendarLink(): Promise<ApiResult<CalendarLinkResponse>> {
+    return this.gate<CalendarLinkResponse>('calendarLink', true, () => ({ ok: true, status: 200, data: { link: this.calendarLinks.on ? { createdAt: '2026-10-10T17:00:00.000Z' } : null } }))
+  }
+
+  createCalendarLink(): Promise<ApiResult<NewCalendarLinkResponse>> {
+    return this.gate<NewCalendarLinkResponse>('createCalendarLink', true, () => {
+      this.calendarLinks = { made: this.calendarLinks.made + 1, on: true }
+      return { ok: true, status: 201, data: { url: `https://demo.example.test/api/calendar/test-link-${this.calendarLinks.made}.ics`, createdAt: '2026-10-10T17:00:00.000Z' } }
+    })
+  }
+
+  deleteCalendarLink(): Promise<ApiResult<null>> {
+    return this.gate<null>('deleteCalendarLink', true, () => {
+      this.calendarLinks.on = false
+      return { ok: true, status: 204, data: null }
     })
   }
 
@@ -551,6 +573,9 @@ export function deviceLink(server: SyncApi): DeviceLink {
     signupMode: () => (link.online ? server.signupMode() : offline()),
     signup: (input) => (link.online ? server.signup(input) : offline()),
     createInvite: () => (link.online ? server.createInvite() : offline()),
+    calendarLink: () => (link.online ? server.calendarLink() : offline()),
+    createCalendarLink: () => (link.online ? server.createCalendarLink() : offline()),
+    deleteCalendarLink: () => (link.online ? server.deleteCalendarLink() : offline()),
     listInvites: () => (link.online ? server.listInvites() : offline()),
     revokeInvite: (id) => (link.online ? server.revokeInvite(id) : offline()),
     inviteInfo: (token) => (link.online ? server.inviteInfo(token) : offline()),

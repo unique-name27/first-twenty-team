@@ -208,17 +208,17 @@ describe('systemd unit and Caddy', () => {
     expect(code).not.toMatch(/^\s*\?/m)
   })
 
-  it('keeps invite tokens out of the access log, which records every request path', () => {
+  it('keeps invite and calendar link tokens out of the access log, which records every request path', () => {
     const code = caddyCode()
     const start = code.indexOf('\nhr.example.com {\n')
     const app = code.slice(start, code.indexOf('\n}\n', start) + 3)
-    expect(app).toContain('\t\tformat filter {\n\t\t\twrap json\n\t\t\tfields {\n\t\t\t\trequest>uri regexp "(?i)/invites/[^/?#]+" "/invites/[redacted]"\n\t\t\t}\n\t\t}\n')
+    expect(app).toContain('\t\tformat filter {\n\t\t\twrap json\n\t\t\tfields {\n\t\t\t\trequest>uri regexp "(?i)/(invites|calendar)/[^/?#]+" "/$1/[redacted]"\n\t\t\t}\n\t\t}\n')
     expect(app).not.toMatch(/^\t\tformat json$/m)
     // The pattern (Go's regexp syntax; (?i) is the i flag here) cuts the token out of every spelling the
     // server routes, as redactPath does for the server's own log.
-    const re = /\/invites\/[^/?#]+/i
-    for (const uri of [`/api/invites/${'T'.repeat(43)}`, `/%61pi/invites/${'T'.repeat(43)}?x=1`, `/api/INVITES/${'T'.repeat(43)}`]) {
-      const cut = uri.replace(re, '/invites/[redacted]')
+    const re = /\/(invites|calendar)\/[^/?#]+/i
+    for (const uri of [`/api/invites/${'T'.repeat(43)}`, `/%61pi/invites/${'T'.repeat(43)}?x=1`, `/api/INVITES/${'T'.repeat(43)}`, `/api/calendar/${'T'.repeat(43)}.ics`]) {
+      const cut = uri.replace(re, '/$1/[redacted]')
       expect(cut, uri).not.toContain('T'.repeat(43))
       expect(cut.toLowerCase(), uri).toBe(redactPath(uri).toLowerCase())
     }

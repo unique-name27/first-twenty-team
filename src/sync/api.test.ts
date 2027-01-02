@@ -434,6 +434,19 @@ describe('demo server routes (sign-up, invites, the login\'s company)', () => {
     expect(await notAdmin.createInvite()).toMatchObject({ ok: false, kind: 'forbidden' })
   })
 
+  it('makes, reads and turns off a calendar link, and keeps only an http(s) address', async () => {
+    const url = 'https://hr.example.test/api/calendar/abc.ics'
+    const createdAt = '2026-10-10T17:00:00.000Z'
+    const { fn, calls } = fakeFetch((_u, init) => (init?.method === 'DELETE' ? new Response(null, { status: 204 }) : init?.method === 'POST' ? json(201, { url, createdAt }) : json(200, { link: { createdAt } })))
+    const api = createApi({ fetch: fn })
+    expect(await api.calendarLink()).toEqual({ ok: true, status: 200, data: { link: { createdAt } } })
+    expect(await api.createCalendarLink()).toEqual({ ok: true, status: 201, data: { url, createdAt } })
+    expect(await api.deleteCalendarLink()).toEqual({ ok: true, status: 204, data: null })
+    expect(calls.map((c) => [c.url, c.init.method, c.init.body])).toEqual(['GET', 'POST', 'DELETE'].map((m) => ['/api/calendar-link', m, undefined]))
+    const odd = createApi({ fetch: fakeFetch(() => json(201, { url: 'javascript:alert(1)', createdAt })).fn })
+    expect(await odd.createCalendarLink()).toMatchObject({ ok: false, kind: 'bad_response' })
+  })
+
   it('looks at an invite with its token in a body, never in the address (proxies log addresses), and accepts it with JSON', async () => {
     const { fn, calls } = fakeFetch((url) => {
       if (url === '/api/invites/lookup') return json(200, { companyName: 'Acme Robots' })

@@ -70,7 +70,8 @@ hr.example.com {
 	# Access log without bodies; Caddy redacts Cookie and Set-Cookie headers by default. An invite token
 	# is a key to a company until it is used, so it never reaches the log: the app sends it in a request
 	# body, and the path form older apps use (GET /api/invites/<token>) is logged with the token cut out,
-	# as the server's own log does (redactPath in server/src/app.ts).
+	# as the server's own log does (redactPath in server/src/app.ts). A private calendar link
+	# (GET /api/calendar/<token>.ics) works until it is turned off, and is cut the same way.
 	log {
 		output file /var/log/caddy/first-twenty-access.log {
 			roll_size 20MiB
@@ -79,7 +80,7 @@ hr.example.com {
 		format filter {
 			wrap json
 			fields {
-				request>uri regexp "(?i)/invites/[^/?#]+" "/invites/[redacted]"
+				request>uri regexp "(?i)/(invites|calendar)/[^/?#]+" "/$1/[redacted]"
 			}
 		}
 	}

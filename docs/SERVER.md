@@ -1064,7 +1064,7 @@ Browse the live data with a read-only login, never the server's or the owner's: 
 can read the companies (`workspaces`), every record table, the documents, the change log, the
 assistant's daily counts (`assistant_usage`) and the read model's views (`v_people`, `v_hire_journey`,
 `v_integrity_problems` and the rest: docs/DEV.md, "Query the data with SQL"), cannot read
-`users`, `sessions`, `trusted_devices` or `invites` (password and token hashes), and cannot change
+`users`, `sessions`, `trusted_devices`, `invites` or `calendar_links` (password and token hashes), and cannot change
 anything. The views run with the reader's own rights (`security_invoker`), so through them the viewer
 sees only what its table grants allow. On a server that holds more than one company, filter by
 `workspace_id` (`SELECT id, slug, name FROM workspaces` lists them; yours is `default`). The ready-made
@@ -1289,6 +1289,8 @@ private. Fix them with `sudo chmod -R g+rX /opt/first-twenty`. `deploy.sh` sets 
   after `DEMO_EXPIRE_DAYS` without use).
 - Invite links: a SHA-256 hash of each token (never the token), its company, who made it, when it expires
   and when it was used. Expired links are removed a week after they expire.
+- Calendar links: a SHA-256 hash of each private calendar address's token (never the token), whose it is and
+  when it was made.
 - Sign-in sessions: a SHA-256 hash of each session token (never the token), with the time, IP address and
   browser name.
 - Trusted devices: a SHA-256 hash of each browser's device token and when it expires (180 days after its
@@ -1330,6 +1332,12 @@ not security: it changes what the screen shows, not what the server allows. So:
 - Invite only people who may see everything, pay and equity included. Do not invite managers or
   employees who should see less.
 - Treat an invite link like a password until it is used: anyone holding it can join.
+- Calendar links: an admin can make a private address on the Calendar page (Import or export) that Google
+  Calendar, Outlook or Apple Calendar reads by itself. It works with no sign-in until it is replaced or
+  turned off, so treat it like a password: it shows who is out (never why), interviews with candidates'
+  names, deadlines and paydays. Setting the login's password again and `server:after-restore` turn it off.
+  On a server set up before this, run `viewer-role.sql` again and update the `log` block of the live and
+  staging Caddy sites from the kit, so the access log cuts the address out.
 - To change your admin password, or hand the admin login to someone else, run `server:create-admin` again
   (step 4). It also signs out every session of that login, which is the quickest way to cut off a lost
   laptop. It only ever changes your own company's admin, never a login of a demo company on the same

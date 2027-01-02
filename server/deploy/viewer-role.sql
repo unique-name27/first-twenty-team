@@ -8,7 +8,7 @@
 --
 -- first_twenty_viewer can read the workspaces (companies), their records, their documents, the change log
 -- and the assistant's daily counts (assistant_usage, migration 006), and nothing else: not users (password
--- hashes), sessions, trusted_devices or invites (token hashes). Every transaction it opens is read-only,
+-- hashes), sessions, trusted_devices, invites or calendar_links (token hashes). Every transaction it opens is read-only,
 -- and it holds no write privilege anyway, so a slip in a SQL editor cannot change the data. It cannot
 -- reach any other database through the grants below (pg_hba.conf can also pin it to first_twenty:
 -- docs/SERVER.md). It reads the read model's views too (migration 007 and later: v_people, v_hire_journey,
@@ -28,14 +28,14 @@ GRANT CONNECT ON DATABASE first_twenty TO first_twenty_viewer;
 
 GRANT USAGE ON SCHEMA public TO first_twenty_viewer;
 
--- Every table in the schema except the four that hold credentials.
+-- Every table in the schema except the five that hold credentials.
 SELECT format('GRANT SELECT ON public.%I TO first_twenty_viewer', tablename)
 FROM pg_tables
-WHERE schemaname = 'public' AND tablename NOT IN ('users', 'sessions', 'trusted_devices', 'invites') \gexec
+WHERE schemaname = 'public' AND tablename NOT IN ('users', 'sessions', 'trusted_devices', 'invites', 'calendar_links') \gexec
 
 SELECT format('REVOKE ALL ON public.%I FROM first_twenty_viewer', tablename)
 FROM pg_tables
-WHERE schemaname = 'public' AND tablename IN ('users', 'sessions', 'trusted_devices', 'invites') \gexec
+WHERE schemaname = 'public' AND tablename IN ('users', 'sessions', 'trusted_devices', 'invites', 'calendar_links') \gexec
 
 -- Every read-model view (docs/DEV.md, "Query the data with SQL"). Each one runs with the reader's own
 -- rights (security_invoker), so it shows only rows of the tables granted above; a view without that

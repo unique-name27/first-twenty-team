@@ -450,6 +450,39 @@ export async function listInvites(): Promise<{ ok: true; invites: OpenInvite[] }
   return r.ok ? { ok: true, invites: r.data } : inviteFailure(r, 'create')
 }
 
+/** A FlowFailure for a calendar link call. */
+function calendarFailure(f: Pick<ApiFailure, 'kind' | 'status' | 'error' | 'retryAfter'>): FlowFailure {
+  const message =
+    f.kind === 'offline'
+      ? 'Cannot reach the server. Try again when you are connected.'
+      : f.kind === 'signed_out'
+        ? 'Your session on the server ended. Sign in again, then try once more.'
+        : f.kind === 'forbidden'
+          ? 'Only an admin can have a calendar link.'
+          : f.kind === 'not_found'
+            ? 'This server does not have calendar links yet. It needs a newer version.'
+            : describeFailure(f)
+  return { ok: false, kind: f.kind, status: f.status, message }
+}
+
+/** When the signed-in admin's private calendar link was made, or null when there is none. */
+export async function calendarLink(): Promise<{ ok: true; createdAt: string | null } | FlowFailure> {
+  const r = await getApi().calendarLink()
+  return r.ok ? { ok: true, createdAt: r.data.link?.createdAt ?? null } : calendarFailure(r)
+}
+
+/** Makes the signed-in admin's calendar link (shown this once); the one before it stops working. */
+export async function createCalendarLink(): Promise<{ ok: true; url: string; createdAt: string } | FlowFailure> {
+  const r = await getApi().createCalendarLink()
+  return r.ok ? { ok: true, ...r.data } : calendarFailure(r)
+}
+
+/** Turns the signed-in admin's calendar link off. */
+export async function deleteCalendarLink(): Promise<{ ok: true } | FlowFailure> {
+  const r = await getApi().deleteCalendarLink()
+  return r.ok ? { ok: true } : calendarFailure(r)
+}
+
 /** Revokes an open invite link of the signed-in admin's company: it never works again. */
 export async function revokeInvite(id: string): Promise<{ ok: true } | FlowFailure> {
   const r = await getApi().revokeInvite(id)

@@ -60,6 +60,12 @@ export type SessionResponse = { user: SyncUser | null; workspace?: ServerWorkspa
 /** GET /api/invites: an open invite link, without its token (the server keeps only a hash). */
 export type OpenInvite = { id: string; createdAt: string; expiresAt: string; createdBy: string | null }
 
+/** GET /api/calendar-link: when the login's private calendar link was made (null: it has none). Never the link itself. */
+export type CalendarLinkResponse = { link: { createdAt: string } | null }
+
+/** POST /api/calendar-link: a new link, shown this once. The one before it stopped working. */
+export type NewCalendarLinkResponse = { url: string; createdAt: string }
+
 /** PUT /api/workspace/careers: the company's careers page, now on or off. */
 export type CareersSwitchResponse = { careersUrl: string | null; careersEnabled: boolean }
 

@@ -1,10 +1,12 @@
-// 'Import or export': the calendar's dates as a file for Google, Outlook or Apple Calendar, and a person's own
-// calendar brought in from one. Both are copies of a moment, not a live connection, and the words say so.
+// 'Import or export': the calendar's dates as a file for Google, Outlook or Apple Calendar, or as a private link
+// those apps read by themselves (CalendarLink.tsx), and a person's own calendar brought in from a file. The files
+// are copies of a moment, and the words say so.
 import { useRef, useState } from 'react'
 import { addDays, fmtShort, type ISODate } from '@/lib/dates'
 import { copyText, downloadFile } from '@/lib/files'
 import { plural } from '@/lib/format'
 import { Button, Checkbox, Field, Modal, toast } from '@/ui'
+import { CalendarLink } from './CalendarLink'
 import { type CalendarItem, exportICS } from './logic'
 import { bringIn, type MyCalendar, saveMine } from './mine'
 
@@ -83,6 +85,7 @@ export function CalendarFiles({ open, onClose, date, companyName, items, mine, o
           </Button>
         </div>
       </section>
+      <CalendarLink />
       <section aria-labelledby="cal-in" className="mt-6 border-t border-line pt-5">
         <h3 id="cal-in" className="text-[16px] font-bold text-ink">
           Bring in your own calendar

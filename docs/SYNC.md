@@ -68,7 +68,8 @@ Decisions (from the user, October 2026):
   user_id, created_at, last_seen_at, expires_at, ip, user_agent)`, `trusted_devices (token_hash text
   primary key, user_id, created_at, expires_at)` (migration 003), `invites (token_hash text primary key,
   workspace_id, created_by, created_at, expires_at, used_at, used_by)` (migration 004) with `id uuid
-  unique` (a handle to list and revoke one by) and `refused` (its `email_taken` answers) from migration 005.
+  unique` (a handle to list and revoke one by) and `refused` (its `email_taken` answers) from migration 005,
+  `calendar_links (user_id primary key, token_hash text unique, created_at)` (migration 008).
 - **Companies** (migrations 004 and 005): `workspaces (id, name, slug unique, keep, careers, bytes_used,
   created_by, last_active_at, ...)`. The server's own workspace is `'default'` (`WORKSPACE_ID`, kept); a
   demo sign-up adds one with a random id (`w-` and 24 hex characters) and `keep = false`. `slug` is the
@@ -140,6 +141,10 @@ scripts) are not affected, and the development origin (`ALLOWED_ORIGIN`) is exem
 | `POST /api/invites` | none (body limit 1 KB) | An admin of the signed-in login's company: `201 {url, expiresAt}`, where `url` is `PUBLIC_ORIGIN + '/#invite.' + token` (the request's own origin when `PUBLIC_ORIGIN` is unset) and the token is 32 random bytes in base64url (only its SHA-256 is stored). Single use, 7 days. `401` without a session, `403 {error: 'forbidden'}` for a login that is not an admin, `429 {error: 'too_many_invites', retryAfter}` with 20 open (unused, unexpired) links, `429 {error: 'too_many_logins', retryAfter}` when logins and open links reach 50. Works whatever `SIGNUP_MODE` says. |
 | `GET /api/invites` | | An admin: `200 {invites: [{id, createdAt, expiresAt, createdBy}]}`, the company's open links (never a token or its hash; `createdBy` is an email or null). |
 | `DELETE /api/invites/:id` | | An admin revokes one of the company's open links: `204`, or `404 {error: 'not_found'}` when the company has no such open link (any other company's id is 404 too). |
+| `GET /api/calendar-link` | | An admin: `200 {link: {createdAt} or null}`, this login's private calendar link (never the address). `401` without a session, `403` for a login that is not an admin, as for the next two. |
+| `POST /api/calendar-link` | none | `201 {url, createdAt}`: a new address, `PUBLIC_ORIGIN + '/api/calendar/' + token + '.ics'`. The one before it stops working. Only the token's SHA-256 is stored. |
+| `DELETE /api/calendar-link` | | `204`: the link is off, whether or not there was one. |
+| `GET /api/calendar/:token.ics` | | The company's next 90 days as an iCalendar file, for a calendar app. No auth (the token is the secret). `404` for any address that does not work, `429` past 120 reads per address per 15 minutes, `503` with `Retry-After` when too many are being worked out. The logs cut the token out of the path. |
 | `POST /api/invites/lookup` | `{token}` (body limit 1 KB) | `200 {companyName}` for an unused, unexpired invite, else `404 {error: 'invalid_invite'}`. No auth (the token is the secret); 30 lookups per client address per 15 minutes (`429 rate_limited`), shared with `GET /api/invites/:token` and the token check of accept-invite. The app uses this form: the token stays out of every address, which proxies and access logs keep. |
 | `GET /api/invites/:token` | | The same, for older apps. The server's log and Caddy's access log cut the token out of the path. |
 | `POST /api/auth/accept-invite` | `{token, email, password, remember?: boolean}` (body limit 8 KB) | Creates the login (an admin) in the invite's company, marks the invite used and signs in like a sign-in: `201 {user, workspace}`. The token is checked first, against the lookup limit: `404 {error: 'invalid_invite'}` for a malformed, unknown, used, revoked or expired one, with no password hashing and no account limit spent. `409 email_taken` (the invite stops working after 3 of these), `400` for bad fields, `429 rate_limited` past 5 joins per client address per hour (no server-wide count: a company's 50 logins cap joins), `429 busy` as for sign-in. |
@@ -209,7 +214,7 @@ Rules:
 
 - **The company comes from the session, and only from there.** Every route that needs a session works on
   the workspace of the session's login (`users.workspace_id`): `GET/PUT /api/workspace`,
-  `/api/workspace/status`, `GET/POST /api/changes`, `/api/auth/me`, `POST /api/invites`, `/api/assistant`
+  `/api/workspace/status`, `GET/POST /api/changes`, `/api/auth/me`, `POST /api/invites`, `/api/calendar-link`, `/api/assistant`
   and `/api/assistant/chat` (whose lookups read that workspace alone). A workspace id,
   history id or record named in a request never reaches another company: an id names a record in the
   login's own company, and another company's history id is just a history this one does not have

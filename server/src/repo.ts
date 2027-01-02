@@ -679,6 +679,8 @@ export async function afterRestore(db: Db, workspaceId = WORKSPACE_ID): Promise<
     const updated = await q.query<{ history_id: string }>('SELECT history_id::text AS history_id FROM workspaces WHERE id = $1', [workspaceId])
     const sessions = await q.query('DELETE FROM sessions')
     await q.query('DELETE FROM trusted_devices')
+    // A link turned off or replaced since the backup would work again.
+    await q.query('DELETE FROM calendar_links')
     await q.exec(VIEW_PRIVILEGES_SQL)
     return { seq, historyId: updated.rows[0].history_id, sessionsEnded: sessions.rowCount }
   })

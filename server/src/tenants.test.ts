@@ -429,6 +429,8 @@ describe('invites', () => {
     expect(redactPath(`/api/invites/${'C'.repeat(43)}`)).toBe('/api/invites/[redacted]')
     expect(redactPath(`/%61pi/invites/${'C'.repeat(43)}?x=1`)).toBe('/%61pi/invites/[redacted]?x=1')
     expect(redactPath('/api/invites')).toBe('/api/invites')
+    expect(redactPath(`/api/calendar/${'C'.repeat(43)}.ics`)).toBe('/api/calendar/[redacted]')
+    expect(redactPath('/api/calendar-link')).toBe('/api/calendar-link')
     expect(redactPath('/api/workspace')).toBe('/api/workspace')
     // The server's request log uses it: Fastify's own request fields, the token cut out.
     const options = loggerOptions(testConfig({ logLevel: 'info' })) as { serializers: { req: (r: unknown) => Record<string, unknown> } }
@@ -524,11 +526,14 @@ function registeredRoutes(app: FastifyInstance): string[] {
 
 /** Every route buildApp registers (HEAD twins aside): what a production server answers. */
 const ROUTES = [
+  'DELETE /api/calendar-link',
   'DELETE /api/invites/:token|:id',
   'GET /api/assistant',
   'GET /api/auth/me',
   'GET /api/auth/session',
   'GET /api/auth/signup-mode',
+  'GET /api/calendar-link',
+  'GET /api/calendar/:file',
   'GET /api/changes',
   'GET /api/health',
   'GET /api/invites',
@@ -540,6 +545,7 @@ const ROUTES = [
   'POST /api/auth/login',
   'POST /api/auth/logout',
   'POST /api/auth/signup',
+  'POST /api/calendar-link',
   'POST /api/changes',
   'POST /api/invites',
   'POST /api/invites/lookup',
@@ -677,6 +683,15 @@ describe('tenant isolation', () => {
     expect((await asA('/api/auth/session')).json()).toEqual({ user: { id: a.userId, email: 'a@a.test', role: 'admin' }, workspace: a.workspace })
     // A's open invite links only (A has none; B has one).
     expect((await asA('/api/invites')).json()).toEqual({ invites: [] })
+    // A's calendar link, whoever the request names: A has none while B has one. B's calendar opens only to B's own address.
+    const bLink = (await app.inject({ method: 'POST', url: '/api/calendar-link', headers: { ...CSRF, cookie: b.cookie } })).json().url as string
+    expect((await asA(`/api/calendar-link?workspaceId=${b.workspace.id}`, { 'x-workspace-id': b.workspace.id })).json()).toEqual({ link: null })
+    const aLink = (await app.inject({ method: 'POST', url: `/api/calendar-link?workspaceId=${b.workspace.id}`, headers: { ...CSRF, ...h }, payload: { workspaceId: b.workspace.id } })).json().url as string
+    const aFeed = await asA(`${new URL(aLink).pathname}?workspaceId=${b.workspace.id}`, { 'x-workspace-id': b.workspace.id })
+    expect(aFeed.body).toContain('X-WR-CALNAME:Alpha Co calendar')
+    // A turning its own off leaves B's working.
+    await app.inject({ method: 'DELETE', url: `/api/calendar-link?workspaceId=${b.workspace.id}`, headers: { ...CSRF, ...h } })
+    expect((await app.inject({ method: 'GET', url: new URL(bLink).pathname })).body).toContain('X-WR-CALNAME:Bravo Co calendar')
     // Public routes name no company's data (an invite names its own company to whoever holds its token).
     expect((await asA('/api/health')).json()).toMatchObject({ ok: true })
     expect((await asA('/api/auth/signup-mode')).json()).toEqual({ signupMode: 'open', demoExpireDays: 30 })

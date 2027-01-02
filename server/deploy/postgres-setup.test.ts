@@ -205,7 +205,7 @@ describe('postgres-setup.sql', () => {
         .filter(Boolean)
       expect(statements.length).toBeGreaterThan(8)
       for (const s of statements) await expect(pg.query(s), s.slice(0, 60)).resolves.toBeDefined()
-      for (const table of ['users', 'sessions', 'trusted_devices', 'invites']) {
+      for (const table of ['users', 'sessions', 'trusted_devices', 'invites', 'calendar_links']) {
         await expect(pg.query(`SELECT * FROM public.${table}`), table).rejects.toThrow(/permission denied/)
       }
       // Every other table is readable, the companies (workspaces) included: only credentials are kept out.
@@ -214,7 +214,7 @@ describe('postgres-setup.sql', () => {
       )
       const all = await pg.query<{ tablename: string }>(`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`)
       expect(readable.rows.map((r) => r.tablename).sort()).toEqual(
-        all.rows.map((r) => r.tablename).filter((t) => !['users', 'sessions', 'trusted_devices', 'invites'].includes(t)).sort(),
+        all.rows.map((r) => r.tablename).filter((t) => !['users', 'sessions', 'trusted_devices', 'invites', 'calendar_links'].includes(t)).sort(),
       )
       expect(readable.rows.map((r) => r.tablename)).toContain('workspaces')
       // And every read-model view (migration 007), which the viewer reads only through those table grants.
