@@ -4,7 +4,7 @@ The product owner's checklist for moving First Twenty into a shared, public repo
 project plan, roles and workflow live in the plan document; how to contribute is in `CONTRIBUTING.md`; how
 to report a security problem is in `SECURITY.md`.
 
-The shape: a GitHub organization owns one public, open-source repo, seeded from a clean snapshot of this
+The shape: a GitHub organization owns one public repo, seeded from a clean snapshot of this
 one (no old history), with the advisor as a co-owner. The live server then pulls from that repo, so there
 is one source of truth. Replace `ORG` below with the organization's name.
 
@@ -25,9 +25,9 @@ On GitHub: your profile menu > Your organizations > New organization > Free. Add
 
 The repo is public from the moment it is created, so finish these first.
 
-1. **Check the license is in place.** First Twenty is open source under the Apache License 2.0. Anyone
-   may use, change, share and sell First Twenty, as long as they keep the license notice. The `LICENSE`
-   file and the `"license": "Apache-2.0"` field in `package.json` are already in this repo, so the
+1. **Check the license is in place.** First Twenty is under the PolyForm Shield License 1.0.0:
+   anyone may use, change and share it, but not to provide a product that competes with it. The `LICENSE` file and the `"license": "PolyForm-Shield-1.0.0"` field in
+   `package.json` are already in this repo, so the
    snapshot carries them. Confirm both are on the commit you will snapshot.
 2. **Re-run the scan for secrets and personal data** on the commit you will snapshot. From this repo:
 

@@ -56,7 +56,7 @@ A development build has a simulator panel at `#sim` (`docs/DEV.md`, "The simulat
 
 ## Hard rules
 
-- **The repo is public and open source.** Never commit, paste or write in an issue or pull request anything
+- **The repo is public.** Never commit, paste or write in an issue or pull request anything
   private: real people's data, notes from founder sessions, secrets, server details. Security findings go
   through `SECURITY.md` (private vulnerability reporting), never a public issue, pull request or commit message.
 - **Demo data only.** Never put a real person's name, email, pay, or any real company's data into code,
